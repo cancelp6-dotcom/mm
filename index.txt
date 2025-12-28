@@ -1,0 +1,2991 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://yookassa.ru/checkout-widget/v1/checkout-widget.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Mandible Bot</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        @import url('https://fonts.cdnfonts.com/css/tt-fellows');
+
+        :root {
+            --bg-primary: #0D0F11;
+            --bg-secondary: #181A1E;
+            --bg-tertiary: #2A2D33;
+            --text-primary: #f0f0f0;
+            --text-secondary: #8a8f98;
+            --accent: #00e599;
+            --accent-hover: #00c483;
+            --border: #33363b;
+            --shadow: 0 8px 24px rgba(0,0,0,0.5);
+            --success: #00e599;
+            --error: #ff4d6d;
+            --warning: #ffaa00;
+            --smooth-ease: cubic-bezier(0.4, 0, 0.2, 1);
+            --liquid-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --glass-bg: rgba(26, 26, 30, 0.5);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-blur: 16px;
+            --nav-bar-height: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'TT Fellows', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html { 
+            background: var(--bg-primary); 
+            height: 100%;
+        }
+
+        html, body {
+            overscroll-behavior: none;
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            position: fixed;
+            touch-action: pan-y;
+        }
+
+        body {
+            line-height: 1.5;
+            -webkit-overflow-scrolling: touch;
+            height: 100%;
+        }
+
+        .app {
+            height: 100vh;
+            height: 100dvh;
+            background: var(--bg-primary);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .tab-content {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 0;
+        }
+
+        .tab-pane {
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+        .tab-pane.active { display: flex; }
+        
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--bg-tertiary); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--border); }
+
+        .nav-tabs {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: calc(var(--nav-bar-height) + env(safe-area-inset-bottom));
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-tab {
+            flex: 1;
+            color: var(--text-secondary);
+            font-size: 11px;
+            transition: color 0.4s var(--smooth-ease);
+            cursor: pointer;
+            border: none;
+            background: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            position: relative;
+            z-index: 2;
+        }
+        .nav-tab.active { color: var(--accent); }
+        .nav-tab .material-icons { font-size: 22px; }
+
+        .glass-slider {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 48px;
+            background: rgba(255,255,255, 0.08);
+            border-radius: 16px;
+            transition: all 0.6s var(--liquid-ease);
+            z-index: 1;
+            box-sizing: border-box;
+            margin: 0 2px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            padding: 15px 20px;
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 18px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s var(--smooth-ease);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        
+        .btn.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--bg-primary);
+            font-weight: 600;
+        }
+        .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+        .chat-content-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            height: 100%;
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 160px;
+            height: 100%;
+        }
+
+        .free-requests-counter {
+            background: var(--bg-tertiary);
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin: 10px 15px;
+            text-align: center;
+            position: absolute;
+            bottom: calc(var(--nav-bar-height) + env(safe-area-inset-bottom));
+            left: 0;
+            right: 0;
+            z-index: 85;
+            cursor: pointer;
+        }
+        
+        .chat-header {
+            background: var(--bg-primary);
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            z-index: 90;
+            flex-shrink: 0;
+        }
+
+        .chat-dropdown-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: background 0.3s;
+            max-width: 70%;
+        }
+        .chat-dropdown-btn:hover { background: var(--bg-secondary); }
+        #current-chat-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .chat-dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 15px;
+            right: 15px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            max-height: 0;
+            overflow: hidden;
+            margin-top: 5px;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.4s var(--liquid-ease);
+        }
+
+        .chat-dropdown-content.show {
+            display: block;
+            max-height: 300px;
+            opacity: 1;
+            transform: translateY(0);
+            overflow-y: auto;
+        }
+
+        .chat-dropdown-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .chat-dropdown-item-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .chat-dropdown-item:hover { background: var(--accent); color: var(--bg-primary); }
+        .chat-dropdown-item:last-child { border-bottom: none; }
+        .chat-item-actions { display: flex; gap: 12px; }
+        .chat-item-actions span:hover { color: var(--error); }
+
+        .new-chat-btn {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: none;
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s var(--smooth-ease);
+        }
+
+        .chat-message {
+            display: flex;
+            margin-bottom: 20px;
+            gap: 10px;
+            animation: messageAppear 0.5s var(--smooth-ease);
+        }
+        @keyframes messageAppear { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .chat-message.user { flex-direction: row-reverse; }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 600;
+            flex-shrink: 0;
+            color: var(--bg-primary);
+            background-size: cover;
+            background-position: center;
+        }
+        .chat-message.user .message-avatar { background: var(--bg-tertiary); color: var(--text-primary); }
+
+        .message-content { flex: 1; max-width: calc(100% - 46px); }
+
+        .message-text {
+            background: var(--bg-secondary);
+            padding: 12px 16px;
+            border-radius: 18px 18px 18px 4px;
+            font-size: 15px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+        .message-text strong { color: var(--accent); }
+
+        .chat-message.user .message-text {
+            background: var(--accent);
+            color: var(--bg-primary);
+            border-radius: 18px 18px 4px 18px;
+        }
+
+        .message-time { font-size: 11px; color: var(--text-secondary); margin-top: 6px; padding: 0 5px; }
+        .chat-message.user .message-time { text-align: right; }
+        
+        .chat-input-container {
+            display: block;
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            border-top: 1px solid var(--glass-border);
+            padding: 12px 15px;
+            position: fixed;
+            bottom: calc(var(--nav-bar-height) + env(safe-area-inset-bottom));
+            left: 0;
+            right: 0;
+            z-index: 90;
+            transition: bottom 0.3s ease;
+            box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.5);
+        }
+        .chat-input { 
+            display: flex; 
+            gap: 10px; 
+            align-items: flex-end; 
+        }
+
+        #message-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid rgba(138, 143, 152, 0.25);
+            border-radius: 22px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s var(--smooth-ease);
+            max-height: 120px;
+            min-height: 44px;
+            resize: none;
+            caret-color: var(--accent);
+            line-height: 1.4;
+        }
+
+        #message-input::-webkit-scrollbar { width: 0; background: transparent; }
+        #message-input:focus { box-shadow: 0 0 0 1px var(--accent); }
+
+        .file-upload-btn, .send-btn {
+            background: none;
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.3s var(--liquid-ease);
+        }
+        
+        .file-upload-btn {
+            color: var(--text-secondary);
+            display: none !important;
+        }
+        .file-upload-btn:hover {
+            color: var(--accent);
+            background: rgba(0, 229, 153, 0.1);
+        }
+
+        .send-btn {
+            background: var(--accent);
+            color: var(--bg-primary);
+            transform: scale(0);
+            opacity: 0;
+            transition: all 0.5s var(--liquid-ease);
+        }
+
+        .send-btn.visible {
+            transform: scale(1);
+            opacity: 1;
+        }
+        
+        .free-requests-counter .highlight { 
+            color: var(--accent); 
+            font-weight: bold; 
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        
+        .notes-actions {
+            display: flex;
+            padding: 12px 15px;
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 50px;
+            z-index: 80;
+            flex-shrink: 0;
+        }
+        .search-input-container { flex: 1; position: relative; display: flex; align-items: center; }
+        .search-input {
+            width: 100%;
+            padding: 10px 14px 10px 45px;
+            border-radius: 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+        }
+        .search-icon { position: absolute; left: 15px; color: var(--text-secondary); }
+
+        .notes-tree-container, .profile-container { 
+            flex: 1; 
+            overflow-y: auto; 
+            padding: 15px;
+            padding-bottom: calc(var(--nav-bar-height) + env(safe-area-inset-bottom) + 15px);
+        }
+
+        .course-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .course-header {
+            padding: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .expand-icon { transition: transform 0.4s var(--liquid-ease); }
+        .course-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.6s var(--liquid-ease);
+            border-top: 1px solid transparent;
+        }
+        .course-card.expanded .course-content { border-top-color: var(--border); }
+
+        .subject-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            gap: 12px;
+        }
+        .subject-item:last-child { border-bottom: none; }
+        .subject-title { flex-grow: 1; font-weight: 500; white-space: normal; }
+        .subject-item.locked { opacity: 0.6; }
+        .subject-item.completed { background: rgba(0, 229, 153, 0.05); }
+        .subject-item.completed .subject-title { color: var(--text-primary); }
+
+        .profile-card { background: var(--bg-secondary); border-radius: 16px; padding: 20px; margin-bottom: 15px; }
+        
+        .user-info { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; }
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: bold;
+            color: var(--bg-primary);
+            flex-shrink: 0;
+            background-size: cover;
+            background-position: center;
+            border: 2px solid var(--border);
+        }
+        .user-name { font-size: 18px; font-weight: 600; }
+        .user-id { font-size: 12px; color: var(--text-secondary); word-break: break-all; }
+
+        .subscription-status { font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .subscription-status.active { color: var(--success); }
+        .subscription-status.inactive { color: var(--error); }
+        .dev-badge { background: var(--warning); color: var(--bg-primary); padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; margin-left: 8px;}
+        
+        .progress-section { text-align: center; }
+        .progress-circle { position: relative; width: 120px; height: 120px; margin: 20px auto; }
+        .progress-bg { stroke: var(--border); fill: none; stroke-width: 8; }
+        .progress-bar { stroke: var(--accent); fill: none; stroke-width: 8; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 0.8s var(--smooth-ease); }
+        .progress-inner { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: bold; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0);
+            backdrop-filter: blur(0px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            transition: all 0.3s var(--liquid-ease);
+        }
+
+        .modal.show {
+            background-color: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            background-color: var(--bg-secondary);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+            max-height: 90vh;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            animation: modalAppear 0.4s var(--liquid-ease);
+            margin: 0 auto;
+            transform: scale(0.9);
+            opacity: 0;
+            transition: all 0.3s var(--liquid-ease);
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        @keyframes modalAppear { from { opacity: 0; transform: scale(0.9) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+        .modal-header { padding: 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .modal-body { padding: 20px; overflow-y: auto; }
+        .modal-footer { padding: 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; }
+        .close { color: var(--text-secondary); font-size: 28px; cursor: pointer; transition: color 0.3s; }
+        .close:hover { color: var(--text-primary); }
+
+        #subscription-modal .plan-options { display: flex; flex-direction: column; gap: 15px; }
+        .plan-card { background: var(--bg-tertiary); border: 2px solid var(--border); border-radius: 16px; padding: 15px; cursor: pointer; transition: all 0.3s ease; position: relative; }
+        .plan-card.selected { border-color: var(--accent); background: rgba(0, 229, 153, 0.1); }
+        .plan-title { font-weight: 600; font-size: 16px; }
+        .plan-price { font-size: 20px; font-weight: bold; margin: 5px 0; }
+        .plan-price .original-price { text-decoration: line-through; color: var(--text-secondary); font-size: 14px; margin-left: 8px; }
+        .plan-desc { font-size: 12px; color: var(--text-secondary); }
+        .plan-badge { position: absolute; top: -1px; right: 15px; background: var(--accent); color: var(--bg-primary); padding: 4px 10px; border-radius: 0 0 8px 8px; font-size: 11px; font-weight: 600; }
+        
+        .promo-section {
+            margin-top: 15px;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 15px;
+        }
+
+        .promo-input-group { 
+            display: flex; 
+            gap: 10px; 
+            align-items: stretch;
+        }
+        .promo-input { 
+            flex: 1; 
+            padding: 10px 14px; 
+            border-radius: 12px; 
+            background: var(--bg-primary); 
+            border: 1px solid var(--border); 
+            color: var(--text-primary); 
+            font-size: 14px; 
+            outline: none; 
+            text-transform: uppercase; 
+            min-width: 0;
+        }
+        #promo-status { font-size: 12px; margin-top: 8px; height: 16px; transition: color 0.3s; }
+        #promo-status.success { color: var(--success); }
+        #promo-status.error { color: var(--error); }
+        
+        .chat-rename-input { width: 100%; padding: 12px 16px; border-radius: 12px; background: var(--bg-primary); border: 1px solid var(--border); color: var(--text-primary); font-size: 16px; outline: none; }
+        .chat-rename-input:focus { border-color: var(--accent); }
+        
+        #note-viewer-modal .note-actions { display: flex; gap: 10px; }
+
+        .hidden { display: none !important; }
+
+        .file-input { display: none; }
+
+        .uploaded-file {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 15px;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            animation: messageAppear 0.5s var(--smooth-ease);
+        }
+
+        .file-info { display: flex; align-items: center; gap: 10px; flex: 1; }
+        .file-name { font-size: 14px; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .file-size { font-size: 12px; color: var(--text-secondary); }
+        .remove-file { background: none; border: none; color: var(--error); cursor: pointer; padding: 5px; border-radius: 50%; transition: background 0.3s; }
+        .remove-file:hover { background: rgba(255, 77, 109, 0.1); }
+
+        /* === СТИЛИ ДЛЯ PDF ПРОСМОТРЩИКА === */
+        .pdf-viewer-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            transform: translateY(100%);
+            transition: transform 0.4s var(--liquid-ease);
+        }
+
+        .pdf-viewer-container.active {
+            transform: translateY(0);
+        }
+
+        .pdf-viewer-header {
+            background: var(--bg-secondary);
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .pdf-viewer-title {
+            font-size: 16px;
+            font-weight: 600;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-right: 15px;
+        }
+
+        .pdf-viewer-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .pdf-viewer-body {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .pdf-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: white;
+        }
+
+        /* === СТИЛИ ДЛЯ PDF DROPDOWN === */
+        .pdf-dropdown-btn {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: none;
+            border-radius: 12px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s var(--smooth-ease);
+            flex-shrink: 0;
+            margin-left: 10px;
+        }
+
+        .pdf-dropdown-btn:hover {
+            background: var(--accent);
+            color: var(--bg-primary);
+        }
+
+        .pdf-dropdown-btn.has-files {
+            background: var(--accent);
+            color: var(--bg-primary);
+        }
+
+        .pdf-dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 15px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            max-height: 0;
+            overflow: hidden;
+            margin-top: 5px;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.4s var(--liquid-ease);
+            min-width: 250px;
+        }
+
+        .pdf-dropdown-content.show {
+            display: block;
+            max-height: 300px;
+            opacity: 1;
+            transform: translateY(0);
+            overflow-y: auto;
+        }
+
+        .pdf-dropdown-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .pdf-dropdown-item-title {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 14px;
+        }
+
+        .pdf-dropdown-item:hover {
+            background: var(--accent);
+            color: var(--bg-primary);
+        }
+
+        .pdf-dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .welcome-button-container {
+            animation: buttonAppear 0.6s var(--liquid-ease);
+        }
+
+        @keyframes buttonAppear {
+            from { 
+                opacity: 0; 
+                transform: translateY(10px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+
+        .message-text strong {
+            color: var(--accent);
+        }
+        
+        @media (max-width: 480px) {
+            .modal { padding: 10px; }
+            .modal-content { max-width: 95%; }
+            .chat-input-container { padding: 10px 12px; }
+            .pdf-dropdown-content { right: 10px; left: 10px; min-width: auto; }
+        }
+
+        /* Дополнительные стили для мобильных PDF */
+        @media (max-width: 768px) {
+            .pdf-viewer-container {
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                border-radius: 0;
+            }
+            
+            .pdf-iframe {
+                width: 100% !important;
+                height: 100% !important;
+            }
+            
+            .pdf-viewer-header {
+                padding: 12px 15px;
+            }
+            
+            .pdf-viewer-title {
+                font-size: 14px;
+            }
+        }
+
+        /* Запрещаем контекстное меню на iframe */
+        .pdf-viewer-container {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        /* Разрешаем события только для скролла в iframe */
+        .pdf-iframe {
+            pointer-events: auto;
+        }
+
+        /* Индикатор загрузки PDF */
+        .pdf-loading-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: var(--text-secondary);
+            z-index: 1000;
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        /* Запрет выделения текста в PDF */
+        .pdf-iframe {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        /* Улучшения для iOS */
+        @media (max-width: 768px) {
+            .pdf-viewer-container {
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                border-radius: 0;
+            }
+            
+            .pdf-iframe {
+                width: 100% !important;
+                height: 100% !important;
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+        /* ПОЛНОЕ ОТКЛЮЧЕНИЕ ВСЕХ ЭЛЕМЕНТОВ УПРАВЛЕНИЯ В IFRAME */
+.pdf-iframe {
+    pointer-events: auto; /* Разрешаем только скролл */
+}
+
+/* Скрываем любые возможные элементы управления */
+.pdf-iframe body {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -khtml-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+/* Запрещаем выделение текста */
+.pdf-iframe * {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+}
+/* СКРЫВАЕМ ВСЕ ЭЛЕМЕНТЫ УПРАВЛЕНИЯ В PDF.JS */
+.pdf-iframe #toolbarViewer,
+.pdf-iframe #sidebarContainer,
+.pdf-iframe #secondaryToolbar,
+.pdf-iframe #openFile,
+.pdf-iframe #download,
+.pdf-iframe #viewBookmark,
+.pdf-iframe #secondaryOpenFile,
+.pdf-iframe #secondaryDownload,
+.pdf-iframe #secondaryPrint,
+.pdf-iframe #print,
+.pdf-iframe #presentationMode,
+.pdf-iframe #editorFreeText,
+.pdf-iframe #editorInk,
+.pdf-iframe #viewAttachments {
+    display: none !important;
+}
+
+/* Скрываем весь тулбар */
+.pdf-iframe .toolbar {
+    display: none !important;
+}
+
+/* Скрываем навигацию */
+.pdf-iframe #sidebarContent {
+    display: none !important;
+}
+
+/* Делаем основной контент на весь экран */
+.pdf-iframe #viewerContainer {
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+}
+
+/* Запрещаем контекстное меню */
+.pdf-iframe {
+    pointer-events: auto;
+}
+
+.pdf-iframe body {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -khtml-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+/* УЛУЧШЕНИЯ ДЛЯ PDF НА МОБИЛЬНЫХ */
+.pdf-iframe {
+    width: 100% !important;
+    height: 100% !important;
+    border: none;
+    background: white;
+    -webkit-overflow-scrolling: touch; /* Плавный скролл на iOS */
+}
+
+/* Запрещаем масштабирование на мобильных */
+@media (max-width: 768px) {
+    .pdf-iframe {
+        zoom: 1.0;
+        max-zoom: 1.0;
+        min-zoom: 1.0;
+        user-zoom: fixed;
+    }
+}
+
+/* Индикатор загрузки */
+.pdf-loading-indicator {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: var(--text-secondary);
+    z-index: 1000;
+    background: var(--bg-secondary);
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+
+/* Запрещаем выделение текста */
+.pdf-viewer-container {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+/* УЛУЧШЕНИЯ ДЛЯ GOOGLE PDF VIEWER */
+.pdf-iframe[src*="docs.google.com"] {
+    background: white !important;
+}
+
+/* Индикатор загрузки для Google Viewer */
+.pdf-loading-indicator.google {
+    background: rgba(255, 255, 255, 0.95);
+    color: #333;
+}
+
+/* Адаптация для мобильных с Google Viewer */
+@media (max-width: 768px) {
+    .pdf-iframe[src*="docs.google.com"] {
+        zoom: 1.0;
+        max-zoom: 1.0;
+        min-zoom: 1.0;
+        user-zoom: fixed;
+    }
+}
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="tab-content">
+            <div id="chat-tab" class="tab-pane active">
+                <div class="chat-header">
+                    <button class="chat-dropdown-btn" id="current-chat-title-btn">
+                        <span class="material-icons">menu</span>
+                        <span id="current-chat-title">Новый чат</span>
+                    </button>
+                    <div class="chat-dropdown-content" id="chat-dropdown-list"></div>
+                    
+                    <button class="new-chat-btn" onclick="createNewChat()">
+                        <span class="material-icons">add</span>
+                    </button>
+                </div>
+
+                <div class="chat-content-wrapper">
+                    <div class="chat-container" id="chat-messages"></div>
+                    <div class="free-requests-counter" id="requests-counter" onclick="openSubscriptionModal()">
+    Осталось бесплатных запросов: <span class="highlight">5</span>
+</div>
+                </div>
+            </div>
+
+            <div id="notes-tab" class="tab-pane">
+                <div class="section-title">Медицинские конспекты</div>
+                <div class="notes-actions">
+                    <div class="search-input-container">
+                        <span class="material-icons search-icon">search</span>
+                        <input type="text" id="search-notes" class="search-input" placeholder="Поиск по конспектам..." onkeyup="performSearch()">
+                    </div>
+                    
+                    <!-- Кнопка PDF файлов -->
+                    <button class="pdf-dropdown-btn" id="pdf-dropdown-btn" style="display: none;">
+                        <span class="material-icons">folder_open</span>
+                    </button>
+                    <div class="pdf-dropdown-content" id="pdf-dropdown-list"></div>
+                </div>
+                <div id="notes-tree" class="notes-tree-container"></div>
+            </div>
+
+            <div id="profile-tab" class="tab-pane">
+                <div class="section-title">Личный кабинет</div>
+                <div class="profile-container">
+                    <div class="profile-card">
+                        <div class="user-info">
+                            <div class="user-avatar" id="user-avatar">С</div>
+                            <div class="user-details">
+                                <div class="user-name" id="user-name">Студент</div>
+                                <div class="user-id" id="user-id-text">ID: loading...</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-card">
+                        <h4>💎 Статус подписки</h4>
+                        <p class="subscription-status inactive" id="subscriptionStatus">
+                            <span class="material-icons">cancel</span>
+                            <span>Неактивна</span>
+                        </p>
+                        <p class="subscription-features" id="subscriptionFeatures">Ограниченный доступ к функциям</p>
+                        <button class="btn primary" id="subscribe-btn" onclick="openSubscriptionModal()" style="margin-top: 15px; width: 100%;">
+                            <span class="material-icons">workspace_premium</span>
+                            Все возможности
+                        </button>
+                    </div>
+
+                    <div class="profile-card">
+                        <h4>📊 Прогресс обучения</h4>
+                        <div class="progress-section">
+                            <div class="progress-circle">
+                                <div class="progress-inner" id="profileProgressCircle">0%</div>
+                                <svg width="120" height="120" viewBox="0 0 120 120">
+                                    <circle class="progress-bg" cx="60" cy="60" r="54"></circle>
+                                    <circle id="profile-progress-bar" class="progress-bar" cx="60" cy="60" r="54" pathLength="100"></circle>
+                                </svg>
+                            </div>
+                            <div id="profileProgressText">Изучено 0 из 0 конспектов</div>
+                        </div>
+                    </div>
+
+                    <div class="profile-card">
+                        <h4>📢 Наш канал</h4>
+                        <a href="https://t.me/mandible_off" target="_blank" class="btn" style="width:100%">
+                            <span class="material-icons">telegram</span>
+                            Mandible Official
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-input-container">
+            <div class="chat-input">
+                <input type="file" id="file-input" class="file-input" accept=".txt,.pdf,.doc,.docx,.md,.jpg,.jpeg,.png,.gif,.bmp,.webp" onchange="handleFileUpload(event)">
+                <button class="file-upload-btn" onclick="document.getElementById('file-input').click()">
+                    <span class="material-icons">attach_file</span>
+                </button>
+                <textarea id="message-input" placeholder="Задайте вопрос..." rows="1" oninput="autoGrow(this); updateSendButtonVisibility();"></textarea>
+                <button id="send-message-btn" class="send-btn" onclick="sendMessage()">
+                    <span class="material-icons">arrow_upward</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <div class="glass-slider" id="glass-slider"></div>
+            <button class="nav-tab active" onclick="showTab('chat')" data-tab="chat">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span>Чат</span>
+            </button>
+            <button class="nav-tab" onclick="showTab('notes')" data-tab="notes">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+                <span>Конспекты</span>
+            </button>
+            <button class="nav-tab" onclick="showTab('profile')" data-tab="profile">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span>Профиль</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- PDF просмотрщик -->
+    <div class="pdf-viewer-container" id="pdf-viewer-container">
+        <div class="pdf-viewer-header">
+            <div class="pdf-viewer-title" id="pdf-viewer-title">Конспект</div>
+            <div class="pdf-viewer-actions">
+                <button class="btn" onclick="minimizePDFViewer()">
+                    <span class="material-icons">minimize</span>
+                </button>
+                <button class="btn primary" onclick="closePDFViewer()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+        </div>
+        <div class="pdf-viewer-body">
+            <iframe id="pdf-iframe" class="pdf-iframe" frameborder="0"></iframe>
+        </div>
+    </div>
+
+    <!-- Модальные окна -->
+    <div id="subscription-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Все возможности Mandible</h3>
+                <span class="close" onclick="closeModal('subscription-modal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <ul style="margin: 0 0 20px 20px; font-size: 14px; color: var(--text-secondary); line-height: 1.6;">
+                    <li><strong style="color: var(--text-primary)">Безлимитные</strong> запросы к AI</li>
+                    <li>Доступ ко <strong style="color: var(--text-primary)">всем 350+ конспектам</strong></li>
+                    <li><strong style="color: var(--text-primary)">Приоритетная</strong> поддержка</li>
+                </ul>
+
+                <div class="plan-options">
+                    <div class="plan-card selected" id="yearly-plan" onclick="selectPlan('yearly')">
+                        <div class="plan-title">1 год</div>
+                        <div class="plan-price" data-price="4790">
+                            4 790 ₽
+                            <span class="original-price">5 988 ₽</span>
+                        </div>
+                        <div class="plan-desc">~399 ₽ в месяц</div>
+                        <div class="plan-badge" id="yearly-savings-badge">ЭКОНОМИЯ 20%</div>
+                    </div>
+                    <div class="plan-card" id="monthly-plan" onclick="selectPlan('monthly')">
+                        <div class="plan-title">1 месяц</div>
+                        <div class="plan-price" data-price="499">499 ₽</div>
+                        <div class="plan-desc">Ежемесячная оплата</div>
+                    </div>
+                </div>
+
+                <div class="promo-section">
+                    <label style="font-size: 14px; font-weight: 500; display: block; margin-bottom: 8px;">Промокод</label>
+                    <div class="promo-input-group">
+                        <input type="text" id="promo-code-input" class="promo-input" placeholder="Ввести промокод">
+                        <button class="btn" onclick="applyPromoCode()" style="white-space: nowrap; min-width: 80px;">Применить</button>
+                    </div>
+                    <div id="promo-status"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn primary" onclick="processPayment()" style="width: 100%;">Оплатить подписку</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="rename-chat-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Переименовать чат</h3><span class="close" onclick="closeModal('rename-chat-modal')">&times;</span></div>
+            <div class="modal-body"><input type="text" id="chat-rename-input" class="chat-rename-input" placeholder="Новое название чата" maxlength="40"></div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('rename-chat-modal')" style="flex: 1;">Отмена</button>
+                <button class="btn primary" onclick="saveChatName()" style="flex: 1;">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="note-viewer-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3 id="note-viewer-title">Конспект</h3><span class="close" onclick="closeModal('note-viewer-modal')">&times;</span></div>
+            <div class="modal-body">
+                <p id="note-viewer-description" style="text-align: center; margin-bottom: 20px;"></p>
+                <div class="note-actions">
+                    <button id="note-completion-btn" class="btn" onclick="toggleNoteCompletion()" style="flex:1;">Изучено</button>
+                    <button class="btn primary" onclick="openCurrentNote()" style="flex:1;">
+                        <span class="material-icons" style="font-size: 18px;">open_in_new</span>Открыть
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+        
+        const API_GATEWAY_URL = 'https://d5diee9hl6jbfqlioris.qsvaa8tq.apigw.yandexcloud.net';
+        const PDF_ACCESS_CHECKER_URL = 'https://functions.yandexcloud.net/d4ehgsl9aj3p4juci6b5';
+        const YOOKASSA_SHOP_ID = 'Qm2WzGeFjTFp7a7R7ZRVOFxehvsxmyjS5ZUv2FSGwMY';
+        
+        const DEV_PROMO_CODE = 'MANDIBLEDEV';
+        const SECRET_PROMO_CODE = 'MSMANDI999';
+
+        // ===== ОБРАБОТКА ОПЛАТЫ TELEGRAM =====
+
+        // Функция для тестирования оплаты (можно удалить после запуска)
+        function testPaymentSuccess() {
+            if (confirm('Активировать тестовую подписку? (для разработки)')) {
+                userProfile.subscription = true;
+                userProfile.requestsLeft = 999;
+                saveState();
+                updateUserProfileDisplay();
+                loadNotesTree();
+                closeModal('subscription-modal');
+                alert('✅ Тестовая подписка активирована!');
+            }
+        }
+        // ===== КОНЕЦ ОБРАБОТКИ ОПЛАТЫ =====
+        
+        // ПОЛНЫЙ СПИСОК КОНСПЕКТОВ - ПУСТОЙ, ДЛЯ ЗАПОЛНЕНИЯ
+        const ALL_NOTE_PATHS = [
+    "private-conspects/1 курс/ЦНС.pdf",
+    "private-conspects/1 курс/Череп.pdf",
+    "private-conspects/1 курс/Дыхалка.pdf",
+    "private-conspects/1 курс/Кости и Суставы.pdf",
+    "private-conspects/1 курс/Лек. Дыхат. с-ма.pdf",
+    "private-conspects/1 курс/Лек. Соед. тк-нь.pdf",
+    "private-conspects/1 курс/Лек.Нервная ткань.pdf",
+    "private-conspects/1 курс/Лекц. Цитология..pdf",
+    "private-conspects/1 курс/Лекц. Эпителии.pdf",
+    "private-conspects/1 курс/Лекц.Мочевыделит. с-ма,.pdf",
+    "private-conspects/1 курс/Лекция ВНС.pdf",
+    "private-conspects/1 курс/Лекция Гемопоэз.pdf",
+    "private-conspects/1 курс/Лекция Кровь.pdf",
+    "private-conspects/1 курс/Лекция_Сердечно_сосудистая_система.pdf",
+    "private-conspects/1 курс/Миология.pdf",
+    "private-conspects/1 курс/МПС.pdf",
+    "private-conspects/1 курс/Ослопов,_Богоявленская_Общий_уход_за_больными_в_терапевтической.pdf",
+    "private-conspects/1 курс/Пищеварилка.pdf",
+    "private-conspects/1 курс/Учебник.pdf",
+
+    "private-conspects/2 курс/Анатомия/ССС.pdf",
+    "private-conspects/2 курс/Анатомия/ЧМН.pdf",
+    "private-conspects/2 курс/Анатомия/Органы чувств.pdf",
+    "private-conspects/2 курс/Анатомия/ПНС.pdf",
+
+    "private-conspects/2 курс/Биохимия/Витамин Д.pdf",
+    "private-conspects/2 курс/Биохимия/Витамин Е.pdf",
+    "private-conspects/2 курс/Биохимия/Витамин К.pdf",
+    "private-conspects/2 курс/Биохимия/ВЭБ.pdf",
+    "private-conspects/2 курс/Биохимия/Гемостаз.pdf",
+    "private-conspects/2 курс/Биохимия/Железо.pdf",
+    "private-conspects/2 курс/Биохимия/Йод.pdf",
+    "private-conspects/2 курс/Биохимия/Медь.pdf",
+    "private-conspects/2 курс/Биохимия/Ниацин.pdf",
+    "private-conspects/2 курс/Биохимия/Пантотеновая.pdf",
+    "private-conspects/2 курс/Биохимия/Печень.pdf",
+    "private-conspects/2 курс/Биохимия/Пиридоксин.pdf",
+    "private-conspects/2 курс/Биохимия/Рибофлавин.pdf",
+    "private-conspects/2 курс/Биохимия/Тема 17.pdf",
+    "private-conspects/2 курс/Биохимия/Тема 18.pdf",
+    "private-conspects/2 курс/Биохимия/Тема 19.pdf",
+    "private-conspects/2 курс/Биохимия/Тема 21.pdf",
+    "private-conspects/2 курс/Биохимия/Тема 22.pdf",
+    "private-conspects/2 курс/Биохимия/Тема 23.pdf",
+    "private-conspects/2 курс/Биохимия/Тема 25.pdf",
+    "private-conspects/2 курс/Биохимия/Тема 27.pdf",
+    "private-conspects/2 курс/Биохимия/Тиамин.pdf",
+    "private-conspects/2 курс/Биохимия/Фолиевая.pdf",
+    "private-conspects/2 курс/Биохимия/Цинк.pdf",
+    "private-conspects/2 курс/Биохимия/1 тема.pdf",
+    "private-conspects/2 курс/Биохимия/2 тема.pdf",
+    "private-conspects/2 курс/Биохимия/3 тема.pdf",
+    "private-conspects/2 курс/Биохимия/6 тема Ферменты.pdf",
+    "private-conspects/2 курс/Биохимия/9 тема ДНК.pdf",
+    "private-conspects/2 курс/Биохимия/10 тема РНК.pdf",
+    "private-conspects/2 курс/Биохимия/14 тема АТФ.pdf",
+    "private-conspects/2 курс/Биохимия/16 тема.pdf",
+    "private-conspects/2 курс/Биохимия/Белки крови.pdf",
+    "private-conspects/2 курс/Биохимия/Витамин C.pdf",
+    "private-conspects/2 курс/Биохимия/Витамин А.pdf",
+
+    "private-conspects/2 курс/Возрастная физиология/Эндокринка.pdf",
+    "private-conspects/2 курс/Возрастная физиология/Глоссарий.pdf",
+    "private-conspects/2 курс/Возрастная физиология/Дыхалка.pdf",
+    "private-conspects/2 курс/Возрастная физиология/Нервная система.pdf",
+    "private-conspects/2 курс/Возрастная физиология/Пищеварилка.pdf",
+    "private-conspects/2 курс/Возрастная физиология/ССС.pdf",
+
+    "private-conspects/2 курс/Микробиология/Краткий курс лекций.pdf",
+    "private-conspects/2 курс/Микробиология/Лекции.pdf",
+    "private-conspects/2 курс/Микробиология/Vozb-li_gnoyno-vosp.pdf",
+    "private-conspects/2 курс/Микробиология/Возбудители кишечных инфекций .pdf",
+
+    "private-conspects/2 курс/Пвд. Лд/Учебник - Гребенев.pdf",
+
+    "private-conspects/2 курс/Право/Право 2 курс Зачет.pdf",
+
+    "private-conspects/2 курс/Пропедевтика детских болезней/ДЕТСКИИ? ПРОПЕД.pdf",
+
+    "private-conspects/2 курс/Психология/эссе волевые процессы.pdf",
+    "private-conspects/2 курс/Психология/эссе психология (2).pdf",
+    "private-conspects/2 курс/Психология/эссе психология.pdf",
+    "private-conspects/2 курс/Психология/эссе.pdf",
+    "private-conspects/2 курс/Психология/2_1_.pdf",
+    "private-conspects/2 курс/Психология/2_2_Учебное задание_анализНС.pdf",
+    "private-conspects/2 курс/Психология/3.2 эссе.pdf",
+    "private-conspects/2 курс/Психология/таблица по персоналиям.pdf",
+    "private-conspects/2 курс/Психология/УЗ 4.1_эссе.pdf",
+    "private-conspects/2 курс/Психология/Учебное задание_5_1_анализ.pdf",
+    "private-conspects/2 курс/Психология/эссе 4.2.pdf",
+
+    "private-conspects/2 курс/Сестринское дело/Кровь лекция 2 Юрина.pdf",
+    "private-conspects/2 курс/Сестринское дело/лекция_физиол_мое_творение_ГЕМОДИНАМИКА.pdf",
+    "private-conspects/2 курс/Сестринское дело/лекция_физиол_мое_творение_кровь_ГЕМОСТАЗ.pdf",
+    "private-conspects/2 курс/Сестринское дело/лекция_физиол_мое_творение_мышцы.pdf",
+    "private-conspects/2 курс/Сестринское дело/лекция_физиол_мое_творение_по_счету_вторая.pdf",
+    "private-conspects/2 курс/Сестринское дело/лекция_физиол_мое_творение_РЕГУЛЯЦИЯ_СЕРДЦА.pdf",
+    "private-conspects/2 курс/Сестринское дело/лекция_физиол_мое_творение_СЕРДЦЕ.pdf",
+    "private-conspects/2 курс/Сестринское дело/Лекция_физиология_кровь_№2_мое_творение.pdf",
+    "private-conspects/2 курс/Сестринское дело/Лекция_физиология_мое_творение_кровь.pdf",
+    "private-conspects/2 курс/Сестринское дело/лекция_физиология_творение_по_счету_третья.pdf",
+    "private-conspects/2 курс/Сестринское дело/Методичка_Техника_инсулинотерапии.pdf",
+    "private-conspects/2 курс/Сестринское дело/Мышцы Лекция Юрина.pdf",
+    "private-conspects/2 курс/Сестринское дело/Мышцы.pdf",
+    "private-conspects/2 курс/Сестринское дело/нервные центры.pdf",
+    "private-conspects/2 курс/Сестринское дело/Регуляция сердца от Эльвиры.pdf",
+    "private-conspects/2 курс/Сестринское дело/регуляция сердца.pdf",
+    "private-conspects/2 курс/Сестринское дело/Сердце от Эльвиры.pdf",
+    "private-conspects/2 курс/Сестринское дело/сердце.pdf",
+    "private-conspects/2 курс/Сестринское дело/ССС лекция 1 Юрина.pdf",
+    "private-conspects/2 курс/Сестринское дело/ССС лекция 2 Юрина.pdf",
+    "private-conspects/2 курс/Сестринское дело/ССС лекция 3 Юрина.pdf",
+    "private-conspects/2 курс/Сестринское дело/ТЕМПЕРАТУРА_ТЕЛА_И_ЕЕ_РЕГУЛЯЦИЯ2.pdf",
+    "private-conspects/2 курс/Сестринское дело/физико-хим св-ва крови.pdf",
+    "private-conspects/2 курс/Сестринское дело/Физиология дыхания.pdf",
+    "private-conspects/2 курс/Сестринское дело/Физиология_выделительной_системы.pdf",
+    "private-conspects/2 курс/Сестринское дело/ЦНС лекция 1 Юрина.pdf",
+    "private-conspects/2 курс/Сестринское дело/ЦНС лекция 2 Юрина.pdf",
+    "private-conspects/2 курс/Сестринское дело/ЦНС лекция 3 Юрина.pdf",
+    "private-conspects/2 курс/Сестринское дело/эритроциты.pdf",
+    "private-conspects/2 курс/Сестринское дело/(Методичка) Заболевания почек.pdf",
+    "private-conspects/2 курс/Сестринское дело/(Методичка) Инъекции.pdf",
+    "private-conspects/2 курс/Сестринское дело/(Методичка) Сахарный диабет.pdf",
+    "private-conspects/2 курс/Сестринское дело/(Методичка) СД пат жкт.pdf",
+    "private-conspects/2 курс/Сестринское дело/(Методичка) СД при орг дых.pdf",
+    "private-conspects/2 курс/Сестринское дело/(Методичка) ССС и ЭКГ.pdf",
+    "private-conspects/2 курс/Сестринское дело/Биоэлектрические явления(1).pdf",
+    "private-conspects/2 курс/Сестринское дело/Гемодинамика от Эльвиры.pdf",
+    "private-conspects/2 курс/Сестринское дело/Гемодинамика.pdf",
+    "private-conspects/2 курс/Сестринское дело/Гемостаз(1).pdf",
+    "private-conspects/2 курс/Сестринское дело/Кровь лекция 1 Юрина.pdf",
+
+    "private-conspects/2 курс/Физиология адаптации/Лекция_2_Адаптация_к_различным_условиям_среды_19.pdf",
+    "private-conspects/2 курс/Физиология адаптации/Лекция_3_Внутренняя_среда_Система_крови_в_различных_экологических.pdf",
+    "private-conspects/2 курс/Физиология адаптации/1. Рабочая тетрадь Адаптация 20 21.pdf",
+    "private-conspects/2 курс/Физиология адаптации/Лекция 4. Система кровообращения.pdf",
+    "private-conspects/2 курс/Физиология адаптации/Лекция 5 Система дыхания.pdf",
+    "private-conspects/2 курс/Физиология адаптации/Лекция 6 Терморегуляция.pdf",
+    "private-conspects/2 курс/Физиология адаптации/Лекция 7 Особенности ОВ.pdf",
+    "private-conspects/2 курс/Физиология адаптации/Лекция 8 иммунитет.pdf",
+    "private-conspects/2 курс/Физиология адаптации/Лекция_1_общие_закономерности_адаптации_19.pdf",
+
+    "private-conspects/3 курс/Пат.физиология/Вопросы.pdf",
+    "private-conspects/3 курс/Пат.физиология/Вся теория.pdf",
+    "private-conspects/3 курс/Пат.физиология/Окончательный файл.pdf",
+    "private-conspects/3 курс/Пат.физиология/Билеты.pdf",
+
+    "private-conspects/3 курс/Патанатомия/Препараты (новые).pdf",
+    "private-conspects/3 курс/Патанатомия/Ответы к экзу.pdf",
+
+    "private-conspects/3 курс/Топка/Занятие_5 Операции на шее.pdf",
+    "private-conspects/3 курс/Топка/Занятие_6_Операции_на_груднои?_стенке,_органах_груднои?_клетки.pdf",
+    "private-conspects/3 курс/Топка/Занятие_7 Итоговое занятие.pdf",
+    "private-conspects/3 курс/Топка/Лекции 2 семак.pdf",
+    "private-conspects/3 курс/Топка/ТА_2 тема.pdf",
+    "private-conspects/3 курс/Топка/ТА_3 тема.pdf",
+    "private-conspects/3 курс/Топка/ТА_5 тема.pdf",
+    "private-conspects/3 курс/Топка/ТА_Зачетные вопросы.pdf",
+    "private-conspects/3 курс/Топка/Топка.pdf",
+    "private-conspects/3 курс/Топка/topka.pdf",
+    "private-conspects/3 курс/Топка/Занятие_1_Хирургическая_операция,_инструментарии?_ПХО_Операции_при.pdf",
+    "private-conspects/3 курс/Топка/Занятие_2_Операции_на_сосудах,_нервах,_сухожилиях.pdf",
+    "private-conspects/3 курс/Топка/Занятие_3_Операции_на_опорно_двигательном_аппарате.pdf",
+    "private-conspects/3 курс/Топка/Занятие_4_Операции_на_мозговом_и_лицевом_отделах_головы.pdf",
+
+    "private-conspects/3 курс/Фармакология/Психотропные. Седативные.pdf",
+    "private-conspects/3 курс/Фармакология/СРЕДСТВА,_ВЛИЯЮЩИЕ_НА_ФУНКЦИИ_ОРГАНОВ_ДЫХАНИЯ.pdf",
+    "private-conspects/3 курс/Фармакология/СРЕДСТВА,_ВЛИЯЮЩИЕ_НА_ФУНКЦИЮ_ЖЕЛУДОЧНО_КИШЕЧНОГО_ТРАКТА.pdf",
+    "private-conspects/3 курс/Фармакология/Анальгетики.pdf",
+    "private-conspects/3 курс/Фармакология/Ангиангиальные.pdf",
+    "private-conspects/3 курс/Фармакология/антимикробные.pdf",
+    "private-conspects/3 курс/Фармакология/Вся эфферентная иннервация.pdf",
+    "private-conspects/3 курс/Фармакология/гормональные препараты.pdf",
+    "private-conspects/3 курс/Фармакология/гормоны 2.pdf",
+    "private-conspects/3 курс/Фармакология/Диуретики.pdf",
+    "private-conspects/3 курс/Фармакология/Кардиотонические.pdf",
+    "private-conspects/3 курс/Фармакология/Кровь.pdf",
+    "private-conspects/3 курс/Фармакология/лекция 1.pdf",
+    "private-conspects/3 курс/Фармакология/Общая фарма.pdf",
+    "private-conspects/3 курс/Фармакология/ПРОТИВОВИРУСНЫЕ СРЕДСТВА.pdf",
+    "private-conspects/3 курс/Фармакология/Психостимулирующие.pdf",
+
+    "private-conspects/3 курс/Хирургия/Вопросы по ЛД.pdf",
+    "private-conspects/3 курс/ХИРУРГИЯ/Билеты.pdf",
+    "private-conspects/3 курс/Хирургия/Экзамен 2023.pdf",
+
+    "private-conspects/4 курс/Акушерство/Lektsia_10_Poslerodovye_gnoyno_vospalitelnye_zabolevania_Klinika.pdf",
+    "private-conspects/4 курс/Акушерство/Lektsia_11_Perinatalnye_aspekty_vnutriutrobnogo_infitsirovania.pdf",
+    "private-conspects/4 курс/Акушерство/Лекция 3.pdf",
+    "private-conspects/4 курс/Акушерство/Лекция 4.pdf",
+    "private-conspects/4 курс/Акушерство/Лекция 5.pdf",
+    "private-conspects/4 курс/Акушерство/Лекция 6.pdf",
+    "private-conspects/4 курс/Акушерство/Лекция 7.pdf",
+    "private-conspects/4 курс/Акушерство/8 Лекция.pdf",
+    "private-conspects/4 курс/Акушерство/Lektsia_1_Istoria_akusherstva.pdf",
+    "private-conspects/4 курс/Акушерство/Lektsia_2_Neyroendokrinnaya_regulyatsia_menstrualnogo_tsikla.pdf",
+    "private-conspects/4 курс/Акушерство/Lektsia_3_Adaptatsionnye_izmenenia_pri_fiziologicheskoy_beremennosti.pdf",
+    "private-conspects/4 курс/Акушерство/Lektsia_4_Kontseptsia_formirovania_sistemy_mat_platsenta_plod.pdf",
+    "private-conspects/4 курс/Акушерство/Lektsia_5_Nevynashivanie_i_perenashivanie_beremennosti.pdf",
+    "private-conspects/4 курс/Акушерство/Lektsia_6_Akusherskie_krovotechenia_i_ikh_osobennosti.pdf",
+    "private-conspects/4 курс/Акушерство/Lektsia_7_Uzkiy_taz_v_akusherskoy_praktike.pdf",
+    "private-conspects/4 курс/Акушерство/Lektsia_8_Anomalii_rodovoy_deyatelnosti_i_ikh_vlianie_na_plod.pdf",
+    "private-conspects/4 курс/Акушерство/Lektsia_9_Kesarevo_sechenie_v_sovremennom_akusherstve.pdf",
+
+    "private-conspects/4 курс/НЕврология/конспект лекции 9.pdf",
+    "private-conspects/4 курс/НЕврология/Нейроинфекции.pdf",
+    "private-conspects/4 курс/НЕврология/Оболочки ГМ Ликвор.pdf",
+    "private-conspects/4 курс/НЕврология/ОНМК.pdf",
+    "private-conspects/4 курс/НЕврология/Опухоли.pdf",
+    "private-conspects/4 курс/НЕврология/Остеохондроз.pdf",
+    "private-conspects/4 курс/НЕврология/Полинейропатия.pdf",
+    "private-conspects/4 курс/НЕврология/Приложение к лекции 5 ЧН-таблица.pdf",
+    "private-conspects/4 курс/НЕврология/Рассеянный склероз.pdf",
+    "private-conspects/4 курс/НЕврология/ХИМ.pdf",
+    "private-conspects/4 курс/НЕврология/Хр.Нейро.Инф.pdf",
+    "private-conspects/4 курс/НЕврология/Хронические нейроинфекции.pdf  .pdf",
+    "private-conspects/4 курс/НЕврология/ЧМТ.pdf",
+    "private-conspects/4 курс/НЕврология/Эпилепсия.pdf",
+    "private-conspects/4 курс/НЕврология/конспект лекции 1.pdf",
+    "private-conspects/4 курс/НЕврология/конспект лекции 2.pdf",
+    "private-conspects/4 курс/НЕврология/конспект лекции 3 .pdf",
+    "private-conspects/4 курс/НЕврология/конспект лекции 4.pdf",
+    "private-conspects/4 курс/НЕврология/конспект лекции 5.pdf",
+    "private-conspects/4 курс/НЕврология/конспект лекции 6.pdf",
+    "private-conspects/4 курс/НЕврология/конспект лекции 7.pdf",
+    "private-conspects/4 курс/НЕврология/конспект лекции 8.pdf",
+
+    "private-conspects/4 курс/Офтальм/Экзамен.pdf",
+
+    "private-conspects/4 курс/Педиатрия/Теория.pdf",
+    "private-conspects/4 курс/Педиатрия/Задачи (ответы).pdf",
+    "private-conspects/4 курс/Педиатрия/Как решать задачи.pdf",
+    "private-conspects/4 курс/Педиатрия/Рецепты.pdf",
+
+    "private-conspects/4 курс/Проф.болезни/7.pdf",
+    "private-conspects/4 курс/Проф.болезни/8.pdf",
+    "private-conspects/4 курс/Проф.болезни/9.pdf",
+    "private-conspects/4 курс/Проф.болезни/1.pdf",
+    "private-conspects/4 курс/Проф.болезни/2.pdf",
+    "private-conspects/4 курс/Проф.болезни/3.pdf",
+    "private-conspects/4 курс/Проф.болезни/4.pdf",
+    "private-conspects/4 курс/Проф.болезни/5.pdf",
+    "private-conspects/4 курс/Проф.болезни/6.pdf",
+
+    "private-conspects/4 курс/терапия/Со слов Карпина.pdf",
+    "private-conspects/4 курс/терапия/Теория.pdf",
+    "private-conspects/4 курс/терапия/Билеты ЛЕЧЕБНОЕ ДЕЛО.pdf",
+    "private-conspects/4 курс/терапия/Билеты ПЕДИАТРИЯ.pdf",
+
+    "private-conspects/4 курс/Травма/Ответы.pdf",
+    "private-conspects/4 курс/Травма/Билеты с ответами.pdf",
+
+    "private-conspects/4 курс/Фак хирургия, урология/Теория.pdf",
+    "private-conspects/4 курс/Фак хирургия, урология/Zadachi.pdf",
+    "private-conspects/4 курс/Фак хирургия, урология/Вопросы.pdf",
+    "private-conspects/4 курс/Фак хирургия, урология/Задачи.pdf",
+
+    "private-conspects/4 курс/Фтизиатрия/Лекция 5.pdf",
+    "private-conspects/4 курс/Фтизиатрия/Лекция 6.pdf",
+    "private-conspects/4 курс/Фтизиатрия/Осложнения ТБ.pdf",
+    "private-conspects/4 курс/Фтизиатрия/Внелегочной ТБ.pdf",
+    "private-conspects/4 курс/Фтизиатрия/Лекция 1.pdf",
+    "private-conspects/4 курс/Фтизиатрия/Лекция 2.pdf",
+    "private-conspects/4 курс/Фтизиатрия/Лекция 3.pdf",
+    "private-conspects/4 курс/Фтизиатрия/Лекция 4.pdf",
+
+    "private-conspects/5-6 курс/Госп. терапия/5_курс_Нефротический_синдром_Амилоидоз_почек.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/5_курс_Неходжкинские_лимфомы_Лимфогранулематоз.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/5_курс_Острое_почечное_повреждение_Хроническая_болезнь_почек.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/5_курс_Перикардиты_Классификация,_диагностика,_лечение.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/5_курс_Ревматоидный_артрит_Анкилозирующий_спондилоартрит.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/5_курс_Симптоматические_артериальные_гипертензии.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/5_Лекция_Диффузный_токсический_зоб_тиреотоксикоз_базовая.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/6 курс, лекция № 1. Вводная лекция.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/6_курс,_лекция_№_2_Артериальная_гипертензия_у_взрослых.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/6_Лекция_Эутиреоидный_зоб_Аутоиммунный_тиреоидит_Гипотиреоз_Базовая.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/7_Лекция_Синдром_гиперкортицизма_базовая.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/8  Лекция  ХНН ОНН базовая .pdf",
+    "private-conspects/5-6 курс/Госп. терапия/9_Лекция_Опухоли_Гипофиза_Базовая_.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/Диф_диагноз_при_заболеваниях_пищевода,_гастродуоденальной_зоны.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л2 Системные васкулиты.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л3 РА.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л4 ДЗСТ.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л5_Нефротический_синдром_и_амилоидоз.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л6 опп и хбп.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л7 анемии.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л8 острые лейкозы.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л9 хронич лейкозы.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л11 хр воспалит заб-ия кишечника.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л12 миокардит, кардиомиопатии.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л13 перикардиты.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л14 симптоматические АГ.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л15 нар-ие сердечного ритма.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л16 желудочковые тахикардии.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л17 сд.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л18 геморрагические диатезы.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л19 (1) осложнения сд.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л20 (2) лечение сд.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л21 (3) неотложные состояния сд.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л22 (4) тиреотоксикоз.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л23 (5) эутиреоидный зоб.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л24.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л25.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л26.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л27.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л28.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л29.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л30.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л31.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л32.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л33.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л34.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л35.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л36.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л37.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л38.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/л39.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/Лекция 6 БАС.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/Лекция 7 Аритмии.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/Лекция Диф.диагноз при ГМ и СМ.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/Лекция ТЭЛА.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/НЕФРОТИЧЕСКИЙ СИНДРОМ.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/ОСТРОЕ_ПОЧЕЧНОЕ_ПОВРЕЖДЕНИЕ_и_ХПН.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/Очаговые образования легких.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/ХСН.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/1_Лекция_СД_Этиология,_патогенез,_диагностика,_формулировка_диагноза.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/2_Лекция_СД_лечение_базовая_по_КР_.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/3_Лекция_Микрососудистые_осложения_СД_базовая.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/4_Лекция_Острые_осложнения_СД_базовая.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/5 курс. Анемии.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/5 курс. Геморрагические диатезы.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/5 курс. Желудочковые тахикардии.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/5 курс. Подагра.Остеоартрит.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/5 курс. Системные васкулиты.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/5_курс_Диффузные_заболевания_соединительной_ткани.pdf",
+    "private-conspects/5-6 курс/Госп. терапия/5_курс_Нарушение_сердечного_ритма.pdf",
+
+    "private-conspects/5-6 курс/Госп. хирургия/9 пара Непроходимость.pdf",
+    "private-conspects/5-6 курс/Госп. хирургия/11 пара Перитонит.pdf",
+    "private-conspects/5-6 курс/Госп. хирургия/12 пара Сепсис.pdf",
+    "private-conspects/5-6 курс/Госп. хирургия/гос.хирургия.pdf",
+    "private-conspects/5-6 курс/Госп. хирургия/1 пара Аппендицит.pdf",
+    "private-conspects/5-6 курс/Госп. хирургия/2 пара Грыжи.pdf",
+    "private-conspects/5-6 курс/Госп. хирургия/3 пара ОХ.pdf",
+    "private-conspects/5-6 курс/Госп. хирургия/4 пара Желтуха.pdf",
+    "private-conspects/5-6 курс/Госп. хирургия/5 пара Панкреатит.pdf",
+    "private-conspects/5-6 курс/Госп. хирургия/7-8 пара ОЖКК 2.pdf",
+    "private-conspects/5-6 курс/Госп. хирургия/7-8 пара ОЖКК.pdf",
+
+    "private-conspects/5-6 курс/Дерматовенерология/Учебник.pdf",
+    "private-conspects/5-6 курс/Дерматовенерология/Экзамен Дерма.pdf",
+    "private-conspects/5-6 курс/Дерматовенерология/Дерм. билеты лечебное дело 2024.pdf",
+    "private-conspects/5-6 курс/Дерматовенерология/Ответы к билетам пед..pdf",
+    "private-conspects/5-6 курс/Дерматовенерология/Ответы к билетам.pdf",
+
+    "private-conspects/5-6 курс/Инфекцирнные заболевания/Лекция 2.pdf",
+    "private-conspects/5-6 курс/Инфекцирнные заболевания/Лекция 3.pdf",
+    "private-conspects/5-6 курс/Инфекцирнные заболевания/Лекция 4-5.pdf",
+    "private-conspects/5-6 курс/Инфекцирнные заболевания/Лекция 6.pdf",
+    "private-conspects/5-6 курс/Инфекцирнные заболевания/Лекция 7.pdf",
+    "private-conspects/5-6 курс/Инфекцирнные заболевания/Лекция 8.pdf",
+    "private-conspects/5-6 курс/Инфекцирнные заболевания/Лекция 9.pdf",
+    "private-conspects/5-6 курс/Инфекцирнные заболевания/Менингококковая инфекция.pdf",
+    "private-conspects/5-6 курс/Инфекцирнные заболевания/Организация_работы_инфекционного_стационара.pdf",
+    "private-conspects/5-6 курс/Инфекцирнные заболевания/Сальмонеллез 1.pdf",
+    "private-conspects/5-6 курс/Инфекцирнные заболевания/Сальмонеллез 2.pdf",
+    "private-conspects/5-6 курс/Инфекцирнные заболевания/Сибирская язва.pdf",
+    "private-conspects/5-6 курс/Инфекцирнные заболевания/Холера.pdf",
+    "private-conspects/5-6 курс/Инфекцирнные заболевания/Ботулизм.pdf",
+    "private-conspects/5-6 курс/Инфекцирнные заболевания/Брюшной тиф.pdf",
+    "private-conspects/5-6 курс/Инфекцирнные заболевания/Дизентерия и эшерихиозы.pdf",
+    "private-conspects/5-6 курс/Инфекцирнные заболевания/Дифтерия.pdf",
+    "private-conspects/5-6 курс/Инфекцирнные заболевания/Иерсиниоз и псевдотуберкуллез.pdf",
+    "private-conspects/5-6 курс/Инфекцирнные заболевания/Лекция 1.pdf",
+
+   
+    "private-conspects/5-6 курс/Медицина катастроф/Ответы на билеты полные.pdf",
+
+   
+    "private-conspects/5-6 курс/ОзИС/ОЗиЗ_Алиев_А_Т_5_курс_Вычисление_стандартизированных_показателей.pdf",
+    "private-conspects/5-6 курс/ОзИС/ОЗиЗ_Алиев_А_Т_5_курс_ЗАДАЧА_4_Вычисление_средних_значений_задача.pdf",
+    "private-conspects/5-6 курс/ОзИС/ОЗиЗ_Алиев_А_Т_5_курс_ЗАДАЧА_Динамические_ряды.pdf",
+    "private-conspects/5-6 курс/ОзИС/ОЗиЗ_Алиев_А_Т_501_93а_8_характеристика_заболевания.pdf",
+    "private-conspects/5-6 курс/ОзИС/ОЗиЗ_Алиев_А_Т_501_93а_Заболеваемость.pdf",
+    "private-conspects/5-6 курс/ОзИС/ОЗиЗ_Алиев_А_Т_501_93а_ЗАДАЧА_Заболеваемость_.pdf",
+    "private-conspects/5-6 курс/ОзИС/ОЗиЗ_Алиев_А_Т_501_93а_Контрольная_работа_5_курс.pdf",
+    "private-conspects/5-6 курс/ОзИС/ОЗиЗ_Алиев_А_Т_501_93а_Медицинская_статистика_.pdf",
+    "private-conspects/5-6 курс/ОзИС/ОЗиЗ_Алиев_А_Т_501_93а_Оценка_физического_здоровья.pdf",
+    "private-conspects/5-6 курс/ОзИС/ОЗиЗ_Алиев_А_Т_501_93а_Показатели_физ_развития.pdf",
+    "private-conspects/5-6 курс/ОзИС/ОЗиЗ_Алиев_А_Т_501-93а_Демография.pdf",
+    "private-conspects/5-6 курс/ОзИС/ОЗиЗ_Алиев_А_Т_501-93а_Рождаемость.pdf",
+    "private-conspects/5-6 курс/ОзИС/Презентация1.pdf",
+    "private-conspects/5-6 курс/ОзИС/5_курс_Алиев А.Т._гр_501-93А_время_00-44.pdf",
+    "private-conspects/5-6 курс/ОзИС/208_144_208_208_184_208_208_178_208_144_208_162_501_93_208_208_158.pdf",
+    "private-conspects/5-6 курс/ОзИС/208_158_208_151_208_184_208_151_208_144_208_208_184_208_208_178.pdf",
+    "private-conspects/5-6 курс/ОзИС/Алиев_А_Т_501_93а_ОЗиЗ_Учебное_задание_7_презентация_заболеваемость.pdf",
+    "private-conspects/5-6 курс/ОзИС/Алиев_А_Т_501_93а_ОЗиЗ_Учебное_задание_11_ЭССЕ.pdf",
+    "private-conspects/5-6 курс/ОзИС/Алиев_А_Т_501_93а_ОЗиЗ_Учебное_задание_12_ЭССЕ.pdf",
+    "private-conspects/5-6 курс/ОзИС/ОЗиЗ_Алиев_А_Т_5_курс_7_ЭССЕ..pdf",
+    "private-conspects/5-6 курс/ОзИС/ОЗиЗ_Алиев_А_Т_5_курс_8_характеристика_заболевания.pdf",
+    "private-conspects/5-6 курс/ОзИС/ОЗиЗ_Алиев_А_Т_5_курс_8_ЭССЕ.pdf",
+    "private-conspects/5-6 курс/ОзИС/ОЗиЗ_Алиев_А_Т_5_курс_9_Анализ_мероприятий_по_профилактике.pdf",
+
+    
+    "private-conspects/5-6 курс/Поликлиническая терапия/52-57.pdf",
+    "private-conspects/5-6 курс/Поликлиническая терапия/54,58-60.pdf",
+    "private-conspects/5-6 курс/Поликлиническая терапия/Учебник.pdf",
+    "private-conspects/5-6 курс/Поликлиническая терапия/1-15.pdf",
+    "private-conspects/5-6 курс/Поликлиническая терапия/16-22.pdf",
+    "private-conspects/5-6 курс/Поликлиническая терапия/23-27.pdf",
+    "private-conspects/5-6 курс/Поликлиническая терапия/28-30.pdf",
+    "private-conspects/5-6 курс/Поликлиническая терапия/31-36.pdf",
+    "private-conspects/5-6 курс/Поликлиническая терапия/37-42.pdf",
+    "private-conspects/5-6 курс/Поликлиническая терапия/43,44,45.pdf",
+    "private-conspects/5-6 курс/Поликлиническая терапия/46-51.pdf",
+
+   
+    "private-conspects/5-6 курс/Практическое акушертство/Лекция 4.pdf",
+    "private-conspects/5-6 курс/Практическое акушертство/Лекция 5.pdf",
+    "private-conspects/5-6 курс/Практическое акушертство/Лекция 6.pdf",
+    "private-conspects/5-6 курс/Практическое акушертство/2 лекция.pdf",
+    "private-conspects/5-6 курс/Практическое акушертство/Лекция 1.pdf",
+    "private-conspects/5-6 курс/Практическое акушертство/Лекция 3.pdf",
+
+    "private-conspects/5-6 курс/Психиатрия/Экз психиатрия 2025.docx 2.pdf",
+    "private-conspects/5-6 курс/Психиатрия/Эпилептическая_болезнь_и_симптоматическая_эпилепсия_.pdf",
+    "private-conspects/5-6 курс/Психиатрия/АФФЕКТИВНЫЕ_РАССТРОЙСТВА_НАСТРОЕНИЯ.pdf",
+    "private-conspects/5-6 курс/Психиатрия/ИСТОРИЯ_МИРОВОЙ_И_ОТЕЧЕСТВЕННОЙ_ПСИХИАТРИИ.pdf",
+    "private-conspects/5-6 курс/Психиатрия/МКБ_10_Органические_психические_расстройства_.pdf",
+    "private-conspects/5-6 курс/Психиатрия/Психические_расстройства_вследствие_употребления_психоактивных_веществ.pdf",
+    "private-conspects/5-6 курс/Психиатрия/ПСИХОГЕННЫЕ_ПСИХИЧЕСКИЕ_РАССТРОЙСТВА.pdf",
+    "private-conspects/5-6 курс/Психиатрия/Психопатологические синдромы.pdf",
+    "private-conspects/5-6 курс/Психиатрия/Расстройства эмоций и воли.pdf",
+    "private-conspects/5-6 курс/Психиатрия/Расстройства_ощущения_и_восприятия_.pdf",
+    "private-conspects/5-6 курс/Психиатрия/Расстройства_памяти_и_интеллекта.pdf",
+    "private-conspects/5-6 курс/Психиатрия/Расстройства_сознания_и_внимания.pdf",
+    "private-conspects/5-6 курс/Психиатрия/Умственная_отсталость_и_расстройства_личности_.pdf",
+    "private-conspects/5-6 курс/Психиатрия/ШИЗОФРЕНИЯ,_ШИЗОАФФЕКТИВНОЕ_РАССТРОЙСТВО,_ШИЗОТИПИЧЕСКОЕ_РАССТРОЙСТВО.pdf"
+];
+
+        let currentTab = 'chat';
+        let currentChatId = null;
+        let chatToRenameId = null;
+        let currentNoteData = null;
+        let chatHistory = {};
+        let uploadedFiles = [];
+        let pdfTabs = [];
+        let activePdfTab = null;
+        let pdfScrollInterval = null;
+        let selectedPlan = 'yearly';
+        
+        let userProfile = {
+            name: 'Студент',
+            avatar: 'С',
+            avatarUrl: null,
+            id: null,
+            subscription: false,
+            isDeveloper: false,
+            requestsLeft: 5,
+            completedNotes: [],
+            usedPromoCodes: [],
+            promoMSTUDENT: null,
+            secretPromoActive: false
+        };
+        
+        document.addEventListener('DOMContentLoaded', initializeApp);
+
+        function initializeApp() {
+            // --- НАЧАЛО НОВОГО БЛОКА ДЛЯ ПРОВЕРКИ ОПЛАТЫ ---
+            // Этот код проверяет, не вернулся ли пользователь со страницы успешной оплаты
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                if (urlParams.get('payment_status') === 'success') {
+                    
+                    // Загружаем профиль из localStorage, чтобы обновить его
+                    const savedProfile = localStorage.getItem('mandible_userProfile');
+                    if (savedProfile) {
+                        const profile = JSON.parse(savedProfile);
+                        profile.subscription = true; // Активируем подписку
+                        profile.requestsLeft = 999; // Сбрасываем счетчик
+                        // Сохраняем обновленный профиль обратно в localStorage
+                        localStorage.setItem('mandible_userProfile', JSON.stringify(profile));
+                    }
+                    
+                    // Радуем пользователя сообщением. Используем alert для максимальной совместимости.
+                    alert('Спасибо! Ваша подписка успешно активирована.');
+                    
+                    // Очищаем адресную строку от ?payment_status=success,
+                    // чтобы это сообщение не появлялось при каждой перезагрузке страницы.
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                }
+            } catch (e) {
+                console.error("Ошибка при проверке статуса оплаты:", e);
+            }
+            // --- КОНЕЦ НОВОГО БЛОКА ---
+
+            // Все ваши старые действия остаются без изменений
+            loadState();
+            setupEventListeners();
+            updateSendButtonVisibility();
+            updateUIForTab(currentTab, true);
+            updatePdfTabs();
+        }
+        
+        function loadState() {
+            try {
+                const savedHistory = localStorage.getItem('mandible_chatHistory');
+                const savedProfile = localStorage.getItem('mandible_userProfile');
+                const savedCurrentChatId = localStorage.getItem('mandible_currentChatId');
+                const savedPdfTabs = localStorage.getItem('mandible_pdfTabs');
+
+                if (savedProfile) {
+                    Object.assign(userProfile, JSON.parse(savedProfile));
+                }
+                
+                const tgUser = tg.initDataUnsafe?.user;
+                if (tgUser) {
+                    userProfile.name = `${tgUser.first_name || ''} ${tgUser.last_name || ''}`.trim() || 'Студент';
+                    userProfile.avatar = (tgUser.first_name || 'С')[0].toUpperCase();
+                    userProfile.id = tgUser.id;
+                    if (tgUser.photo_url) userProfile.avatarUrl = tgUser.photo_url;
+                } else if (!userProfile.id) {
+                    userProfile.id = 'guest_' + Math.random().toString(36).substr(2, 9);
+                }
+
+                if (savedHistory) chatHistory = JSON.parse(savedHistory);
+                
+                if (Object.keys(chatHistory).length === 0) {
+                    const firstChatId = 'chat_' + Date.now();
+                    chatHistory[firstChatId] = { 
+                        id: firstChatId, 
+                        name: 'Новый чат', 
+                        messages: [{ 
+                            type: 'bot', 
+                            text: 'Привет! Я Mandible. Чем могу помочь?', 
+                            time: getCurrentTime() 
+                        }] 
+                    };
+                    currentChatId = firstChatId;
+                } else {
+                    currentChatId = savedCurrentChatId && chatHistory[savedCurrentChatId] ? savedCurrentChatId : Object.keys(chatHistory).reverse()[0];
+                }
+
+                if (savedPdfTabs) {
+                    pdfTabs = JSON.parse(savedPdfTabs);
+                    updatePdfTabs();
+                }
+
+                // Проверка истечения срока промокода MSTUDENT
+                if (userProfile.promoMSTUDENT && userProfile.promoMSTUDENT.active) {
+                    const now = new Date().getTime();
+                    if (now >= userProfile.promoMSTUDENT.expiry) {
+                        userProfile.promoMSTUDENT.active = false;
+                        saveState();
+                    }
+                }
+            } catch (e) { 
+                console.error("Ошибка загрузки состояния:", e);
+                localStorage.clear();
+                const firstChatId = 'chat_' + Date.now();
+                chatHistory[firstChatId] = { 
+                    id: firstChatId, 
+                    name: 'Новый чат', 
+                    messages: [{ 
+                        type: 'bot', 
+                        text: 'Привет! Я Mandible. Чем могу помочь?', 
+                        time: getCurrentTime() 
+                    }] 
+                };
+                currentChatId = firstChatId;
+            }
+            
+            updateUserProfileDisplay();
+            updateChatDropdown();
+            showChat(currentChatId);
+            loadNotesTree();
+            calculateProgress();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('mandible_chatHistory', JSON.stringify(chatHistory));
+                localStorage.setItem('mandible_userProfile', JSON.stringify(userProfile));
+                localStorage.setItem('mandible_currentChatId', currentChatId);
+                localStorage.setItem('mandible_pdfTabs', JSON.stringify(pdfTabs));
+            } catch (e) { console.error("Ошибка сохранения состояния:", e); }
+        }
+
+        function setupEventListeners() {
+            document.addEventListener('click', e => {
+                const chatDropdown = document.getElementById('chat-dropdown-list');
+                const chatBtn = document.getElementById('current-chat-title-btn');
+                const pdfDropdown = document.getElementById('pdf-dropdown-list');
+                const pdfBtn = document.getElementById('pdf-dropdown-btn');
+                
+                if (chatDropdown.classList.contains('show') && !chatBtn.contains(e.target) && !chatDropdown.contains(e.target)) {
+                    chatDropdown.classList.remove('show');
+                    setTimeout(() => {
+                        chatDropdown.style.display = 'none';
+                    }, 400);
+                }
+                
+                if (pdfDropdown && pdfDropdown.classList.contains('show') && !pdfBtn.contains(e.target) && !pdfDropdown.contains(e.target)) {
+                    pdfDropdown.classList.remove('show');
+                    setTimeout(() => {
+                        pdfDropdown.style.display = 'none';
+                    }, 400);
+                }
+            });
+            
+            document.getElementById('message-input').addEventListener('keydown', e => {
+                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            window.addEventListener('resize', () => updateUIForTab(currentTab, true));
+            
+            const pdfDropdownBtn = document.getElementById('pdf-dropdown-btn');
+            if (pdfDropdownBtn) {
+                pdfDropdownBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    const pdfDropdownList = document.getElementById('pdf-dropdown-list');
+                    if (!pdfDropdownList) return;
+                    
+                    const isVisible = pdfDropdownList.classList.contains('show');
+                    
+                    if (isVisible) {
+                        pdfDropdownList.classList.remove('show');
+                        setTimeout(() => {
+                            pdfDropdownList.style.display = 'none';
+                        }, 400);
+                    } else {
+                        pdfDropdownList.style.display = 'block';
+                        setTimeout(() => {
+                            pdfDropdownList.classList.add('show');
+                        }, 10);
+                    }
+                };
+            }
+        }
+
+        function showTab(tabName) {
+            if (currentTab === tabName) return;
+            currentTab = tabName;
+            
+            document.querySelectorAll('.tab-pane').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelector(`.nav-tab[data-tab="${tabName}"]`).classList.add('active');
+
+            updateUIForTab(tabName, false);
+        }
+        
+        function updateUIForTab(tabName, isInstant) {
+            const chatInput = document.querySelector('.chat-input-container');
+            chatInput.style.display = tabName === 'chat' ? 'block' : 'none';
+
+            const slider = document.getElementById('glass-slider');
+            const activeTabEl = document.querySelector('.nav-tab.active');
+            if (activeTabEl) {
+                slider.style.transition = isInstant ? 'none' : 'all 0.6s var(--liquid-ease)';
+                slider.style.left = `${activeTabEl.offsetLeft}px`;
+                slider.style.width = `${activeTabEl.offsetWidth}px`;
+                if (isInstant) setTimeout(() => slider.style.transition = 'all 0.6s var(--liquid-ease)', 50);
+            }
+        }
+        
+        function updateUserProfileDisplay() {
+    document.getElementById('user-name').textContent = userProfile.name;
+    const avatarEl = document.getElementById('user-avatar');
+    if (userProfile.avatarUrl) {
+        avatarEl.style.backgroundImage = `url(${userProfile.avatarUrl})`;
+        avatarEl.textContent = '';
+    } else {
+        avatarEl.style.backgroundImage = 'none';
+        avatarEl.textContent = userProfile.avatar;
+    }
+    document.getElementById('user-id-text').textContent = `ID: ${userProfile.id}`;
+
+    const statusEl = document.getElementById('subscriptionStatus');
+    const featuresEl = document.getElementById('subscriptionFeatures');
+    const subscribeBtn = document.getElementById('subscribe-btn');
+
+    if (userProfile.isDeveloper) {
+        statusEl.innerHTML = `<span class="material-icons">verified_user</span><span>Активен</span><span class="dev-badge">DEV</span>`;
+        statusEl.className = 'subscription-status active';
+        featuresEl.textContent = 'Полный доступ ко всем функциям';
+        subscribeBtn.style.display = 'none';
+    } else if (userProfile.subscription) {
+        statusEl.innerHTML = `<span class="material-icons">workspace_premium</span><span>Активна</span>`;
+        statusEl.className = 'subscription-status active';
+        featuresEl.textContent = 'Все возможности Mandible разблокированы';
+        subscribeBtn.textContent = 'Продлить подписку'; // ИЗМЕНИЛИ ТЕКСТ
+        subscribeBtn.onclick = openSubscriptionModal; // ИЗМЕНИЛИ НА ОТКРЫТИЕ МОДАЛКИ
+    } else {
+        statusEl.innerHTML = `<span class="material-icons">cancel</span><span>Неактивна</span>`;
+        statusEl.className = 'subscription-status inactive';
+        featuresEl.textContent = 'Ограниченный доступ к функциям';
+        subscribeBtn.textContent = 'Все возможности';
+        subscribeBtn.onclick = openSubscriptionModal;
+        subscribeBtn.style.display = 'block';
+    }
+    updateRequestsCounter();
+}
+
+        function updateRequestsCounter() {
+    const el = document.getElementById('requests-counter');
+    if (!el) return; // Защита от отсутствия элемента
+    
+    if (userProfile.isDeveloper || userProfile.subscription) { 
+        el.style.display = 'none'; 
+    } else { 
+        el.style.display = 'block'; 
+        const requestsLeft = Math.max(0, userProfile.requestsLeft);
+        
+        // Показываем предупреждение если запросы закончились
+        if (userProfile.requestsLeft <= 0) {
+            el.innerHTML = `🚫 Лимит запросов исчерпан! <span class="highlight">Оформите подписку</span>`;
+        } else {
+            el.innerHTML = `Осталось бесплатных запросов: <span class="highlight">${requestsLeft}</span>`;
+        }
+    }
+}
+
+        function updateChatDropdown() {
+            const dropdownList = document.getElementById('chat-dropdown-list');
+            dropdownList.innerHTML = '';
+            Object.values(chatHistory).reverse().forEach(chat => {
+                const item = document.createElement('div');
+                item.className = 'chat-dropdown-item';
+                item.innerHTML = `
+                    <span class="chat-dropdown-item-title">${chat.name}</span>
+                    <div class="chat-item-actions">
+                        <span class="material-icons" onclick="event.stopPropagation(); openRenameModal('${chat.id}')">edit</span>
+                        <span class="material-icons" onclick="event.stopPropagation(); deleteChat('${chat.id}')">delete</span>
+                    </div>
+                `;
+                item.onclick = () => {
+                    showChat(chat.id);
+                    dropdownList.classList.remove('show');
+                    setTimeout(() => {
+                        dropdownList.style.display = 'none';
+                    }, 400);
+                };
+                dropdownList.appendChild(item);
+            });
+            document.getElementById('current-chat-title-btn').onclick = () => {
+                const isVisible = dropdownList.classList.contains('show');
+                if (isVisible) {
+                    dropdownList.classList.remove('show');
+                    setTimeout(() => {
+                        dropdownList.style.display = 'none';
+                    }, 400);
+                } else {
+                    dropdownList.style.display = 'block';
+                    setTimeout(() => {
+                        dropdownList.classList.add('show');
+                    }, 10);
+                }
+            };
+        }
+
+        function createNewChat() {
+            const newChatId = 'chat_' + Date.now();
+            chatHistory[newChatId] = { id: newChatId, name: 'Новый чат', messages: [] };
+            uploadedFiles = [];
+            showChat(newChatId);
+            updateChatDropdown();
+        }
+
+        function deleteChat(chatId) {
+            if (Object.keys(chatHistory).length <= 1) {
+                alert('Нельзя удалить последний чат.');
+                return;
+            }
+            if (confirm(`Вы уверены, что хотите удалить чат "${chatHistory[chatId].name}"?`)) {
+                delete chatHistory[chatId];
+                if (currentChatId === chatId) {
+                    currentChatId = Object.keys(chatHistory).reverse()[0];
+                    showChat(currentChatId);
+                }
+                updateChatDropdown();
+                saveState();
+            }
+        }
+
+        function openRenameModal(chatId) {
+            chatToRenameId = chatId;
+            document.getElementById('chat-rename-input').value = chatHistory[chatId].name;
+            openModal('rename-chat-modal');
+        }
+
+        function saveChatName() {
+            const newName = document.getElementById('chat-rename-input').value.trim();
+            if (newName && chatToRenameId) {
+                chatHistory[chatToRenameId].name = newName;
+                if (currentChatId === chatToRenameId) {
+                    document.getElementById('current-chat-title').textContent = newName;
+                }
+                updateChatDropdown();
+                saveState();
+            }
+            closeModal('rename-chat-modal');
+        }
+
+        function showChat(chatId) {
+            currentChatId = chatId;
+            const chat = chatHistory[chatId];
+            if (!chat) return;
+
+            document.getElementById('current-chat-title').textContent = chat.name;
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.innerHTML = '';
+            
+            if (chat.messages.length === 0) {
+                 chatMessages.innerHTML = `<div class="chat-message"><div class="message-avatar">M</div><div class="message-content"><div class="message-text">Это новый чат. Задайте свой первый вопрос!</div></div></div>`;
+            } else {
+                 chat.messages.forEach(msg => addMessageToChatDOM(msg.type, msg.text, msg.time));
+            }
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            saveState();
+        }
+
+        function addMessageToChat(type, text, time) {
+            if (!chatHistory[currentChatId]) return;
+            chatHistory[currentChatId].messages.push({ type, text, time });
+            addMessageToChatDOM(type, text, time);
+        }
+
+        function addMessageToChatDOM(type, text, time) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${type}`;
+            const avatarEl = document.createElement('div');
+            avatarEl.className = 'message-avatar';
+            
+            if (type === 'user') {
+                if (userProfile.avatarUrl) avatarEl.style.backgroundImage = `url(${userProfile.avatarUrl})`;
+                else avatarEl.textContent = userProfile.avatar;
+            } else {
+                avatarEl.textContent = 'M';
+            }
+            
+            messageDiv.appendChild(avatarEl);
+            
+            messageDiv.innerHTML += `
+                <div class="message-content">
+                    <div class="message-text">${text.replace(/\n/g, '<br>')}</div>
+                    <div class="message-time">${time}</div>
+                </div>`;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return messageDiv;
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const allowedTextTypes = ['text/plain', 'application/pdf', 'application/msword', 
+                                     'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 
+                                     'text/markdown'];
+            
+            const allowedImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/bmp', 'image/webp'];
+            
+            const isTextFile = allowedTextTypes.includes(file.type);
+            const isImageFile = allowedImageTypes.includes(file.type);
+            
+            if (!isTextFile && !isImageFile) {
+                alert('Пожалуйста, выберите текстовый файл (.txt, .pdf, .doc, .docx, .md) или изображение (.jpg, .jpeg, .png, .gif, .bmp, .webp)');
+                return;
+            }
+            
+            if (file.size > 10 * 1024 * 1024) {
+                alert('Файл слишком большой. Максимальный размер - 10MB');
+                return;
+            }
+            
+            const fileId = 'file_' + Date.now();
+            uploadedFiles.push({ 
+                id: fileId, 
+                file: file, 
+                name: file.name, 
+                size: file.size, 
+                type: file.type,
+                isImage: isImageFile
+            });
+            
+            displayUploadedFile(fileId, file.name, file.size, isImageFile);
+            event.target.value = '';
+            updateSendButtonVisibility();
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function displayUploadedFile(fileId, fileName, fileSize, isImage) {
+            const chatMessages = document.getElementById('chat-messages');
+            const fileDiv = document.createElement('div');
+            fileDiv.className = 'chat-message user';
+            const avatarEl = document.createElement('div');
+            avatarEl.className = 'message-avatar';
+            if (userProfile.avatarUrl) avatarEl.style.backgroundImage = `url(${userProfile.avatarUrl})`;
+            else avatarEl.textContent = userProfile.avatar;
+            fileDiv.appendChild(avatarEl);
+
+            const fileIcon = isImage ? 'image' : 'description';
+            
+            fileDiv.innerHTML += `
+                <div class="message-content">
+                    <div class="uploaded-file">
+                        <div class="file-info">
+                            <span class="material-icons">${fileIcon}</span>
+                            <div>
+                                <div class="file-name">${fileName}</div>
+                                <div class="file-size">${formatFileSize(fileSize)} ${isImage ? '(изображение)' : ''}</div>
+                            </div>
+                        </div>
+                        <button class="remove-file" onclick="removeUploadedFile(this, '${fileId}')">
+                            <span class="material-icons">close</span>
+                        </button>
+                    </div>
+                    <div class="message-time">${getCurrentTime()}</div>
+                </div>
+            `;
+            chatMessages.appendChild(fileDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function removeUploadedFile(buttonElement, fileId) {
+            uploadedFiles = uploadedFiles.filter(file => file.id !== fileId);
+            buttonElement.closest('.chat-message').remove();
+            updateSendButtonVisibility();
+        }
+
+        async function callYandexGPT_withFiles(messages, files = []) {
+            try {
+                let response;
+
+                if (files.length > 0) {
+                    const formData = new FormData();
+                    formData.append('action', 'chat');
+                    formData.append('messages', JSON.stringify(messages)); 
+                    files.forEach(fileData => {
+                        formData.append('files', fileData.file, fileData.name);
+                    });
+
+                    response = await fetch(API_GATEWAY_URL, {
+                        method: 'POST',
+                        body: formData
+                    });
+                } else {
+                    response = await fetch(API_GATEWAY_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            action: 'chat',
+                            messages: messages,
+                        })
+                    });
+                }
+                
+                if (!response.ok) {
+                    let errorDetails = 'Неизвестная ошибка сервера';
+                    try {
+                        const errorData = await response.json();
+                        errorDetails = errorData.details || errorData.error || JSON.stringify(errorData);
+                    } catch (e) {
+                         errorDetails = await response.text();
+                    }
+                    throw new Error(errorDetails);
+                }
+
+                const data = await response.json();
+                return { reply: data.reply, newName: data.newName || null };
+                
+            } catch (error) {
+                console.error("Не удалось связаться с сервером:", error);
+                return { reply: `Извините, произошла ошибка на стороне сервера. Попробуйте позже.\n\nДетали: ${error.message}`, newName: null };
+            }
+        }
+        
+        async function sendMessage() {
+            const input = document.getElementById('message-input');
+            let messageText = input.value.trim();
+
+            const hasText = messageText !== '';
+            const hasFiles = uploadedFiles.length > 0;
+            
+            if (!hasText && !hasFiles) {
+                alert('Введите сообщение или прикрепите файл');
+                return;
+            }
+
+            // ПРОВЕРКА ЛИМИТА ЗАПРОСОВ
+            if (!userProfile.subscription && !userProfile.isDeveloper && userProfile.requestsLeft <= 0) {
+                openSubscriptionModal();
+                return;
+            }
+
+            const combinedMessageText = messageText;
+            const currentTime = getCurrentTime();
+            addMessageToChat('user', combinedMessageText, currentTime);
+
+            input.value = '';
+            autoGrow(input);
+            const filesToSend = [...uploadedFiles];
+            uploadedFiles = [];
+            updateSendButtonVisibility();
+            
+            // УМЕНЬШАЕМ СЧЕТЧИК ТОЛЬКО ЕСЛИ ЕСТЬ ДОСТУП
+            if (!userProfile.subscription && !userProfile.isDeveloper) {
+                userProfile.requestsLeft--;
+                updateRequestsCounter();
+            }
+            
+            const isFirstUserMessage = chatHistory[currentChatId].messages.filter(m => m.type === 'user').length === 1;
+            const thinkingMessageContainer = addMessageToChatDOM('bot', 'Анализирую...', currentTime);
+
+            const apiMessages = chatHistory[currentChatId].messages.map(m => ({ 
+                role: m.type === 'bot' ? 'assistant' : 'user', 
+                text: m.text 
+            }));
+            
+            const { reply, newName } = await callYandexGPT_withFiles(apiMessages, filesToSend);
+
+            thinkingMessageContainer.remove();
+            if (reply) { 
+                addMessageToChat('bot', reply, getCurrentTime()); 
+            }
+            if (isFirstUserMessage && newName) {
+                chatHistory[currentChatId].name = newName;
+                document.getElementById('current-chat-title').textContent = newName;
+                updateChatDropdown();
+            }
+            saveState();
+        }
+        
+        function openSubscriptionModal() { 
+            openModal('subscription-modal'); 
+        }
+        
+        function selectPlan(plan) {
+            selectedPlan = plan;
+            document.querySelectorAll('.plan-card').forEach(card => card.classList.remove('selected'));
+            document.getElementById(`${plan}-plan`).classList.add('selected');
+            
+            // ОБНОВЛЯЕМ ЦЕНЫ С УЧЕТОМ АКТИВНОГО ПРОМОКОДА
+            const promoCode = document.getElementById('promo-code-input').value.trim().toUpperCase();
+            if (promoCode) {
+                updatePricesWithPromo(promoCode);
+            }
+        }
+        
+                function updatePricesWithPromo(promoCode) {
+            const yearlyPlan = document.getElementById('yearly-plan');
+            const monthlyPlan = document.getElementById('monthly-plan');
+            
+                        if (promoCode === 'SECRET' && userProfile.secretPromoActive) {
+                yearlyPlan.querySelector('.plan-price').innerHTML = '1 ₽';
+                monthlyPlan.querySelector('.plan-price').textContent = '1 ₽';
+            } else if (promoCode === 'MSTUDENT' && userProfile.promoMSTUDENT && userProfile.promoMSTUDENT.active) {
+                const now = new Date().getTime();
+                if (now < userProfile.promoMSTUDENT.expiry) {
+                    yearlyPlan.querySelector('.plan-price').innerHTML = '2 990 ₽ <span class="original-price">4 790 ₽</span>';
+                    monthlyPlan.querySelector('.plan-price').textContent = '299 ₽';
+                } else {
+                    userProfile.promoMSTUDENT.active = false;
+                    yearlyPlan.querySelector('.plan-price').innerHTML = '4 790 ₽ <span class="original-price">5 988 ₽</span>';
+                    monthlyPlan.querySelector('.plan-price').textContent = '499 ₽';
+                }
+            } else {
+                // Сброс к стандартным ценам
+                yearlyPlan.querySelector('.plan-price').innerHTML = '4 790 ₽ <span class="original-price">5 988 ₽</span>';
+                monthlyPlan.querySelector('.plan-price').textContent = '499 ₽';
+            }
+        }
+
+                function applyPromoCode(silent = false) {
+            const input = document.getElementById('promo-code-input');
+            const code = input.value.trim().toUpperCase();
+            const statusEl = document.getElementById('promo-status');
+            
+            // ВРЕМЕННО ОТКЛЮЧЕНО: проверка использованных промокодов
+            /*
+            if (userProfile.usedPromoCodes && userProfile.usedPromoCodes.includes(code)) {
+                if (!silent) {
+                    statusEl.textContent = 'Промокод уже был использован';
+                    statusEl.className = 'error';
+                }
+                return;
+            }
+            */
+            
+            // ОБНОВЛЯЕМ ЦЕНЫ ПРИ АКТИВАЦИИ ПРОМОКОДА
+            if (code) {
+                updatePricesWithPromo(code);
+            }
+            
+            if (code === DEV_PROMO_CODE) {
+                userProfile.isDeveloper = true;
+                userProfile.subscription = true;
+                userProfile.requestsLeft = 999;
+                if (!userProfile.usedPromoCodes) userProfile.usedPromoCodes = [];
+                userProfile.usedPromoCodes.push(code);
+                if (!silent) {
+                    statusEl.textContent = 'Режим разработчика активирован!';
+                    statusEl.className = 'success';
+                }
+                updateUserProfileDisplay();
+                loadNotesTree();
+                saveState();
+                closeModal('subscription-modal');
+                return;
+            }
+            
+            if (code === SECRET_PROMO_CODE) {
+                userProfile.secretPromoActive = true;
+                if (!userProfile.usedPromoCodes) userProfile.usedPromoCodes = [];
+                userProfile.usedPromoCodes.push(code);
+                if (!silent) {
+                    statusEl.textContent = 'Секретный промокод MSMANDI99 активирован! Специальная цена 1 рубль.';
+                    statusEl.className = 'success';
+                }
+                updatePricesWithPromo('SECRET');
+                saveState();
+                return;
+            }
+            
+            if (code === 'MSTUDENT') {
+                // Промокод MSTUDENT активируется сразу для применения скидки
+                const promoExpiry = new Date();
+                promoExpiry.setMonth(promoExpiry.getMonth() + 1);
+                userProfile.promoMSTUDENT = {
+                    active: true,
+                    expiry: promoExpiry.getTime()
+                };
+                if (!silent) {
+                    statusEl.textContent = 'Промокод MSTUDENT активирован! Специальная цена 299 руб на 1 месяц.';
+                    statusEl.className = 'success';
+                }
+                updatePricesWithPromo('MSTUDENT');
+                // НЕ СОХРАНЯЕМ В usedPromoCodes до оплаты
+                return;
+            }
+            
+            if (!silent && code) {
+                statusEl.textContent = 'Промокод недействителен';
+                statusEl.className = 'error';
+            } else if (!code) {
+                statusEl.textContent = '';
+                updatePricesWithPromo('');
+            }
+        }
+        
+        async function processPayment() {
+    // Проверка, что приложение открыто в Telegram
+    if (!window.Telegram || !window.Telegram.WebApp || !window.Telegram.WebApp.initData) {
+        alert('Оплата доступна только в Telegram приложении. Откройте бота в Telegram для оформления подписки.');
+        return;
+    }
+    const tg = window.Telegram.WebApp;
+
+    // URL твоего API Gateway. Он правильный, не меняй его.
+    const API_PAYMENT_URL = 'https://d5diee9hl6jbfqlioris.qsvaa8tq.apigw.yandexcloud.net/create-payment';
+
+    try {
+        // Показываем индикатор загрузки
+        tg.MainButton.setText('Создаю счет...').show().showProgress();
+
+        const plan = selectedPlan;
+        const promoCode = document.getElementById('promo-code-input').value.trim().toUpperCase();
+        const userId = userProfile.id; 
+
+        if (!userId) {
+            throw new Error("Не удалось определить ID пользователя. Перезапустите приложение.");
+        }
+
+        // Отправляем запрос на нашу облачную функцию
+        const response = await fetch(API_PAYMENT_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            // ПРАВИЛЬНО: Отправляем ТОЛЬКО те данные, которые ждет наш бэкенд. НИКАКОГО 'action'.
+            body: JSON.stringify({
+                plan: plan,
+                userId: userId,
+                promoCode: promoCode
+            })
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.details || 'Ошибка на сервере при создании счета');
+        }
+
+        const data = await response.json();
+
+        // Бэкенд возвращает ссылку на оплату от Юкассы
+        if (data.confirmationUrl) {
+            // Открываем ссылку на оплату
+            tg.openLink(data.confirmationUrl);
+        } else {
+            throw new Error('Не удалось получить ссылку на оплату от сервера');
+        }
+
+    } catch (error) {
+        console.error('Ошибка создания платежа:', error);
+        tg.showAlert(`❌ Ошибка: ${error.message}`);
+    } finally {
+        // Скрываем индикатор загрузки
+        tg.MainButton.hideProgress().hide();
+    }
+}
+        
+        function getFullCoursesStructure() {
+            const structure = {};
+            ALL_NOTE_PATHS.forEach(path => {
+                const parts = path.split('/');
+                if (parts.length < 3) return;
+                const courseName = parts[1];
+                const fileName = parts[parts.length - 1];
+                if (!structure[courseName]) {
+                    const titles = {"1 курс": "📚 1 курс", "2 курс": "🧬 2 курс", "3 курс": "💊 3 курс", "4 курс": "🏥 4 курс", "5-6 курс": "🎓 5-6 курс"};
+                    structure[courseName] = { title: titles[courseName] || courseName, subjects: [] };
+                }
+                let subjectName = fileName.replace(/\.pdf/gi, '').replace(/_/g, ' ').replace(/\.\.+/, '.').trim();
+                if (parts.length > 3) subjectName = `${parts[2]}: ${subjectName}`;
+                structure[courseName].subjects.push({ name: subjectName, id: path });
+            });
+            return structure;
+        }
+        
+        function loadNotesTree() {
+            const notesTree = document.getElementById('notes-tree');
+            notesTree.innerHTML = '';
+            
+            if (ALL_NOTE_PATHS.length === 0) {
+                notesTree.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--text-secondary);">Конспекты появятся здесь после добавления PDF файлов</div>';
+                return;
+            }
+            
+            const coursesData = getFullCoursesStructure();
+            Object.entries(coursesData).forEach(([courseKey, course]) => {
+                const courseCard = document.createElement('div');
+                courseCard.className = 'course-card';
+                let subjectHTML = '';
+                course.subjects.forEach((subject, subjectIndex) => {
+                    const isFree = courseKey === "1 курс" && subjectIndex < 3;
+                    const hasAccess = userProfile.subscription || userProfile.isDeveloper || isFree;
+                    const isCompleted = userProfile.completedNotes.includes(subject.id);
+                    subjectHTML += `<div class="subject-item ${!hasAccess ? 'locked' : ''} ${isCompleted ? 'completed' : ''}" onclick="handleNoteClick('${subject.id}', ${hasAccess})"><div class="subject-title">${subject.name}</div><span class="material-icons">${!hasAccess ? 'lock' : (isCompleted ? 'check_circle' : 'radio_button_unchecked')}</span></div>`;
+                });
+                courseCard.innerHTML = `<div class="course-header" onclick="toggleCourse(this.parentElement)"></div><div class="course-content">${subjectHTML}</div>`;
+                courseCard.querySelector('.course-header').innerHTML = `<div class="course-title">${course.title}</div><span class="material-icons expand-icon">expand_more</span>`;
+                notesTree.appendChild(courseCard);
+            });
+        }
+        
+        async function handleNoteClick(noteId, hasAccess) {
+    // 1. Проверка доступа, основанная на UI (для быстрой блокировки)
+    if (!hasAccess) {
+        openSubscriptionModal();
+        return;
+    }
+
+    const tg = window.Telegram.WebApp;
+    if (!tg) {
+        alert('Ошибка: Приложение не инициализировано Telegram.');
+        return;
+    }
+
+    try {
+        tg.MainButton.setText('Проверяю доступ...').show().showProgress();
+
+        // ИСПОЛЬЗУЕМ НОВЫЙ, ИСПРАВЛЕННЫЙ URL ДЛЯ ПРОВЕРКИ ДОСТУПА
+        const response = await fetch(PDF_ACCESS_CHECKER_URL + '?' + new URLSearchParams({
+            file: noteId,          // ВАЖНО: Ключ должен быть 'file'
+            userId: userProfile.id
+        }));
+
+        if (!response.ok) {
+             const errorData = await response.json();
+             throw new Error(errorData.error || 'Ошибка на сервере');
+        }
+
+        const data = await response.json();
+
+        if (data.accessGranted && data.fileUrl) {
+            // Если доступ предоставлен, открываем PDF
+            tg.openLink(data.fileUrl);
+            
+            // Если вы используете completedNotes, обновляем статус
+            if (!userProfile.completedNotes.includes(noteId)) {
+                userProfile.completedNotes.push(noteId);
+                saveState();
+                loadNotesTree(); // Перерисовать дерево для метки "просмотрено"
+            }
+        } else if (data.message === 'FreeAccess') {
+            // Файл 1-го курса, доступ предоставлен
+            tg.openLink(data.fileUrl);
+        } else {
+            // Если ответ сервера, что доступ не предоставлен (несмотря на hasAccess)
+            // Это может случиться, если проверка подписки на бэкенде не прошла.
+            openSubscriptionModal();
+        }
+
+    } catch (error) {
+        console.error('Ошибка доступа к файлу:', error);
+        tg.showAlert(`❌ Не удалось проверить доступ: ${error.message}`);
+    } finally {
+        tg.MainButton.hideProgress().hide();
+    }
+}
+        
+        async function openCurrentNote() {
+            if (!currentNoteData || !currentNoteData.id) { 
+                alert('Ошибка: конспект не выбран!'); 
+                return; 
+            }
+            
+            const filePath = currentNoteData.id;
+            const fileName = filePath.split('/').pop();
+            
+            closeModal('note-viewer-modal');
+            openPDFViewer(filePath, fileName);
+        }
+
+        async function openPDFViewer(filePath, fileName) {
+    try {
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        
+        if (!isMobile) {
+            showLoadingIndicator(true);
+        } else {
+            tg.MainButton.showProgress();
+        }
+
+        // --- ИСПРАВЛЕННЫЙ БЛОК FETCH ---
+       const response = await fetch(PDF_ACCESS_CHECKER_URL + '?' + new URLSearchParams({
+            file: filePath,        // Убедитесь, что здесь именно filePath (аргумент функции)
+            userId: userProfile.id // Здесь ваш guest_...
+        }));
+
+        const data = await response.json();
+
+        if (data.success && data.url) {
+            // Если успех — открываем
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            if (isMobile) {
+                tg.openLink(data.url);
+            } else {
+                const googleViewerUrl = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(data.url)}`;
+                createPdfTab(fileName, googleViewerUrl, filePath);
+            }
+        } else {
+            // Если сервер вернул ошибку (например, доступ запрещен)
+            alert(data.error || 'Ошибка доступа к файлу');
+        }
+    } catch (error) {
+        console.error("Ошибка:", error);
+        alert('Не удалось загрузить файл: ' + error.message);
+    } finally {
+        tg.MainButton.hideProgress();
+        showLoadingIndicator(false);
+    }
+}
+
+        function createPdfTab(title, url, filePath) {
+            const existingTab = pdfTabs.find(tab => tab.filePath === filePath);
+            
+            if (existingTab) {
+                activatePdfTab(existingTab.id);
+            } else {
+                const tabId = 'pdf_tab_' + Date.now();
+                const newTab = {
+                    id: tabId,
+                    title: title,
+                    url: url,
+                    filePath: filePath,
+                    scrollPosition: 0
+                };
+                
+                pdfTabs.push(newTab);
+                saveState();
+                updatePdfTabs();
+                activatePdfTab(tabId);
+            }
+        }
+
+        function updatePdfTabs() {
+            const pdfDropdownBtn = document.getElementById('pdf-dropdown-btn');
+            const pdfDropdownList = document.getElementById('pdf-dropdown-list');
+            
+            if (!pdfDropdownBtn || !pdfDropdownList) return;
+            
+            if (pdfTabs.length > 0) {
+                pdfDropdownBtn.style.display = 'flex';
+                pdfDropdownBtn.classList.add('has-files');
+                
+                pdfDropdownList.innerHTML = '';
+                pdfTabs.forEach(tab => {
+                    const item = document.createElement('div');
+                    item.className = 'pdf-dropdown-item';
+                    item.innerHTML = `
+                        <span class="pdf-dropdown-item-title">${tab.title}</span>
+                        <div class="chat-item-actions">
+                            <span class="material-icons" onclick="event.stopPropagation(); closePdfTab('${tab.id}')">close</span>
+                        </div>
+                    `;
+                    item.onclick = () => activatePdfTab(tab.id);
+                    pdfDropdownList.appendChild(item);
+                });
+                
+                const closeAllItem = document.createElement('div');
+                closeAllItem.className = 'pdf-dropdown-item';
+                closeAllItem.innerHTML = `
+                    <span class="pdf-dropdown-item-title" style="color: var(--error);">Закрыть все PDF</span>
+                    <div class="chat-item-actions">
+                        <span class="material-icons" style="color: var(--error);">close</span>
+                    </div>
+                `;
+                closeAllItem.onclick = () => {
+                    pdfTabs = [];
+                    activePdfTab = null;
+                    updatePdfTabs();
+                    closePDFViewer();
+                    saveState();
+                };
+                pdfDropdownList.appendChild(closeAllItem);
+                
+            } else {
+                pdfDropdownBtn.style.display = 'none';
+                pdfDropdownBtn.classList.remove('has-files');
+                pdfDropdownList.classList.remove('show');
+                setTimeout(() => {
+                    pdfDropdownList.style.display = 'none';
+                }, 400);
+            }
+        }
+
+        function activatePdfTab(tabId) {
+            const tab = pdfTabs.find(t => t.id === tabId);
+            if (!tab) return;
+            
+            activePdfTab = tabId;
+            updatePdfTabs();
+            
+            const viewer = document.getElementById('pdf-viewer-container');
+            const iframe = document.getElementById('pdf-iframe');
+            const title = document.getElementById('pdf-viewer-title');
+            
+            title.textContent = tab.title;
+            
+            showLoadingIndicator(true);
+            
+            // ОПТИМИЗАЦИЯ ДЛЯ GOOGLE PDF VIEWER
+            iframe.onload = function() {
+                setTimeout(() => {
+                    // Для Google Viewer позиция сохраняется иначе
+                    if (!tab.url.includes('docs.google.com')) {
+                        restorePdfPosition(tab);
+                    }
+                    showLoadingIndicator(false);
+                    
+                    // Для Google Viewer отслеживание скролла не нужно
+                    if (!tab.url.includes('docs.google.com')) {
+                        startScrollTracking();
+                    }
+                }, 1500); // Увеличили время для Google Viewer
+            };
+            
+            // УБИРАЕМ ДОПОЛНИТЕЛЬНЫЕ ПАРАМЕТРЫ ДЛЯ GOOGLE VIEWER
+            if (tab.url.includes('docs.google.com')) {
+                iframe.src = tab.url;
+            } else {
+                iframe.src = tab.url + '#toolbar=0&navpanes=0&scrollbar=1';
+            }
+            
+            viewer.classList.add('active');
+            
+            // ЗАПУСКАЕМ ОТСЛЕЖИВАНИЕ ТОЛЬКО ДЛЯ ОБЫЧНЫХ PDF
+            if (!tab.url.includes('docs.google.com')) {
+                startScrollTracking();
+            }
+        }
+
+        function restorePdfPosition(tab) {
+            if (!tab.scrollPosition) return;
+            
+            const iframe = document.getElementById('pdf-iframe');
+            setTimeout(() => {
+                try {
+                    if (iframe.contentWindow) {
+                        iframe.contentWindow.scrollTo(0, tab.scrollPosition);
+                    }
+                } catch(e) {
+                    console.log("Не удалось восстановить позицию");
+                }
+            }, 500);
+        }
+
+        function startScrollTracking() {
+            if (pdfScrollInterval) {
+                clearInterval(pdfScrollInterval);
+            }
+            
+            pdfScrollInterval = setInterval(() => {
+                saveCurrentPdfPosition();
+            }, 1000);
+        }
+
+        function saveCurrentPdfPosition() {
+            if (!activePdfTab) return;
+            
+            const iframe = document.getElementById('pdf-iframe');
+            const tab = pdfTabs.find(t => t.id === activePdfTab);
+            
+            if (tab && iframe.contentWindow) {
+                try {
+                    const scrollY = iframe.contentWindow.scrollY || iframe.contentWindow.pageYOffset;
+                    if (scrollY !== tab.scrollPosition) {
+                        tab.scrollPosition = scrollY;
+                        saveState();
+                    }
+                } catch(e) {
+                }
+            }
+        }
+
+        function minimizePDFViewer() {
+            saveCurrentPdfPosition();
+            const viewer = document.getElementById('pdf-viewer-container');
+            viewer.classList.remove('active');
+            
+            if (pdfScrollInterval) {
+                clearInterval(pdfScrollInterval);
+                pdfScrollInterval = null;
+            }
+        }
+
+        function closePDFViewer() {
+            saveCurrentPdfPosition();
+            minimizePDFViewer();
+            pdfTabs = [];
+            activePdfTab = null;
+            updatePdfTabs();
+            saveState();
+            
+            if (pdfScrollInterval) {
+                clearInterval(pdfScrollInterval);
+                pdfScrollInterval = null;
+            }
+        }
+
+        function closePdfTab(tabId) {
+            pdfTabs = pdfTabs.filter(tab => tab.id !== tabId);
+            
+            if (activePdfTab === tabId) {
+                if (pdfTabs.length > 0) {
+                    activatePdfTab(pdfTabs[pdfTabs.length - 1].id);
+                } else {
+                    activePdfTab = null;
+                    closePDFViewer();
+                }
+            }
+            
+            updatePdfTabs();
+            saveState();
+        }
+
+        function toggleNoteCompletion() {
+            if (!currentNoteData) return;
+            const noteId = currentNoteData.id;
+            const noteIndex = userProfile.completedNotes.indexOf(noteId);
+            if (noteIndex > -1) { 
+                userProfile.completedNotes.splice(noteIndex, 1); 
+            } else { 
+                userProfile.completedNotes.push(noteId); 
+            }
+            saveState();
+            loadNotesTree();
+            calculateProgress();
+            closeModal('note-viewer-modal');
+        }
+        
+        function calculateProgress() {
+            const totalNotes = ALL_NOTE_PATHS.length;
+            const completedCount = userProfile.completedNotes.length;
+            const progress = totalNotes > 0 ? Math.round((completedCount / totalNotes) * 100) : 0;
+            const circle = document.getElementById('profile-progress-bar');
+            circle.style.strokeDashoffset = 100 - progress;
+            document.getElementById('profileProgressCircle').textContent = `${progress}%`;
+            document.getElementById('profileProgressText').textContent = `Изучено ${completedCount} из ${totalNotes} конспектов`;
+        }
+        
+        function toggleCourse(cardElement) {
+            const content = cardElement.querySelector('.course-content');
+            const icon = cardElement.querySelector('.expand-icon');
+            if (cardElement.classList.toggle('expanded')) {
+                content.style.maxHeight = content.scrollHeight + 'px';
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                content.style.maxHeight = '0';
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+        
+        function performSearch() {
+            const searchTerm = document.getElementById('search-notes').value.toLowerCase().trim();
+            document.querySelectorAll('.subject-item').forEach(item => {
+                const isVisible = item.textContent.toLowerCase().includes(searchTerm);
+                item.style.display = isVisible ? 'flex' : 'none';
+            });
+            document.querySelectorAll('.course-card').forEach(card => {
+                const hasVisible = card.querySelector('.subject-item[style*="display: flex"]');
+                card.style.display = hasVisible ? 'block' : 'none';
+                if (searchTerm && hasVisible && !card.classList.contains('expanded')) { 
+                    toggleCourse(card); 
+                }
+            });
+        }
+        
+        function updateSendButtonVisibility() {
+            const input = document.getElementById('message-input');
+            const sendBtn = document.getElementById('send-message-btn');
+            
+            if (input.value.trim() !== '' || uploadedFiles.length > 0) {
+                sendBtn.classList.add('visible');
+            } else {
+                sendBtn.classList.remove('visible');
+            }
+        }
+        
+        function getCurrentTime() { 
+            const now = new Date(); 
+            return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`; 
+        }
+        
+        function autoGrow(el) { 
+            el.style.height = "auto"; 
+            el.style.height = (el.scrollHeight) + "px"; 
+        }
+        
+        function openModal(id) { 
+            const modal = document.getElementById(id);
+            modal.style.display = 'flex';
+            setTimeout(() => {
+                modal.classList.add('show');
+            }, 10);
+        }
+        
+        function closeModal(id) { 
+            const modal = document.getElementById(id);
+            modal.classList.remove('show');
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 300);
+        }
+        
+        function focusChatInput() {
+            showTab('chat');
+            setTimeout(() => {
+                const input = document.getElementById('message-input');
+                if (input) {
+                    input.focus();
+                }
+            }, 300);
+        }
+
+        function showLoadingIndicator(show) {
+            let loader = document.getElementById('pdf-loading-indicator');
+            
+            if (show) {
+                if (!loader) {
+                    loader = document.createElement('div');
+                    loader.id = 'pdf-loading-indicator';
+                    loader.className = 'pdf-loading-indicator';
+                    loader.innerHTML = `
+                        <span class="material-icons" style="color:var(--accent); font-size:32px; display:block; margin-bottom:10px;">hourglass_empty</span>
+                        <div>Загрузка конспекта...</div>
+                    `;
+                    document.querySelector('.pdf-viewer-body').appendChild(loader);
+                }
+            } else {
+                if (loader) {
+                    loader.remove();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
